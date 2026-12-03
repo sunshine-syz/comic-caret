@@ -82,7 +82,7 @@ MIRRORS = {"quoteleft": "quoteright"}  # glyph: the italic glyph it mirrors
 AGAINST_SLANT = ("grave",)
 
 # The blocks that stay upright: Miscellaneous Technical (⏺ ⏵ ⏸ ⏹ ⎿ ⌘ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎), Enclosed
-# Alphanumerics (① … ⑳ ⓪, whose ring Monaspace's italic keeps round), Box Drawing through
+# Alphanumerics (① … ⑳ ⓪ ⓫ … ⓴ ⓿, whose ring Monaspace's italic keeps round), Box Drawing through
 # Dingbats (the block elements, geometric shapes, ☐ ☑ ☒ ⚠ and ✓ ✗ ✶), Braille, Miscellaneous
 # Mathematical Symbols-B (⧉ ⦾ ⦿ ⧇ ⧆), the Powerline symbols and �.
 UPRIGHT_BLOCKS = (range(0x2300, 0x2400), range(0x2460, 0x2500), range(0x2500, 0x27C0),

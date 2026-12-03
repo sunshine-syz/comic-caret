@@ -50,7 +50,9 @@ them. The exceptions:
   Two figures are each narrowed to 0.76, so their stems are 41, and stand 33 apart, as
   Monaspace's closest pair. The zero has no dot: no O stands beside it in a ring, and the dot
   filled the narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its
-  ring, and the bold keeps them as drawn: the pairs keep only 32 from the ring.
+  ring, and the bold keeps them as drawn: the pairs keep only 32 from the ring. The black
+  ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same figures
+  cut out where they stand, as Monaspace's ❶ carries its ①'s figure.
 - ↯ is a bolt in ↓'s stroke that runs into ↓'s own shaft and head, so it stands and weighs as
   the arrows beside it do. No reference has it.
 - The keyboard symbols ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⏎ take the same 0.79 stroke, for their detail, so key

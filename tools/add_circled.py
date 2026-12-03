@@ -1,11 +1,12 @@
-"""Draw the circled figures ① … ⑳ and ⓪ (U+2460–U+2473, U+24EA) into the SFD.
+"""Draw the circled figures into the SFD: ① … ⑳ ⓪ (U+2460–U+2473, U+24EA) and the black
+❶ … ❿ ⓫ … ⓴ ⓿ (U+2776–U+277F, U+24EB–U+24F4, U+24FF).
 
 Usage: python3 tools/add_circled.py [SFD]
 
 Each is one cell wide, so a terminal draws it at one size whatever follows it: a fallback
 font's ③ is two cells wide, and Ghostty shrinks it into one unless a space follows.
 
-Each is a reference to one ring and to its figures:
+A white one is a reference to one ring and to its figures:
 
 - The ring (circle.figure) is ●'s outline as wide as a symbol may be, 570, with the same
   outline inside it for the counter, so its stroke is even and as light as ◦'s. It stands on
@@ -16,6 +17,10 @@ Each is a reference to one ring and to its figures:
 - The zero (zero.circled) is the small zero without its dot: in a ring no O stands beside it,
   and the dot would fill the narrowed zero of ⑩ ⑳.
 - Two figures are each narrowed to DOUBLE_WIDTH and stand GAP apart, the pair centred.
+
+A black one is its white one filled: the ring's outer outline, with the white one's figures
+cut out of it where they stand, as Monaspace's ❶ carries its ①'s figure. A hole can't be a
+reference, so each is an outline.
 
 The script owns these glyphs (CODES) and their components (COMPONENTS), and redraws them in
 place, so running it again changes nothing but ModificationTime. Run tools/add_marks.py and
@@ -28,9 +33,11 @@ import lig_geometry as geo
 import measure
 from project import ADVANCE, SYMBOL_SIDE, run_generator, validation_errors
 
-CIRCLED_ZERO = 0x24EA
-NUMBERS = {**{0x2460 + n - 1: n for n in range(1, 21)}, CIRCLED_ZERO: 0}  # code point -> number
-CODES = tuple(NUMBERS)
+# code point -> number
+WHITE = {**{0x2460 + n - 1: n for n in range(1, 21)}, 0x24EA: 0}
+BLACK = {**{0x2776 + n - 1: n for n in range(1, 11)}, **{0x24EB + n - 11: n for n in range(11, 21)},
+         0x24FF: 0}
+CODES = (*WHITE, *BLACK)
 RING_NAME = "circle.figure"
 FIGURES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 FIGURE_NAMES = tuple(f"{figure}.circled" for figure in FIGURES)
@@ -108,14 +115,27 @@ def circled(drawn, number):
     return Ref(*parts)
 
 
+def filled(drawn, white):
+    """The white circled number `white` (a Ref) as a black one: the ring filled in, with the
+    figures cut out of it where the white one places them."""
+    (ring_name, _), *placed = white.parts
+    out = geo.outer(drawn[ring_name])
+    for name, matrix in placed:
+        out += geo.holes(geo.transformed(drawn[name], matrix))
+    return geo.cleanup(out)
+
+
 def build(font):
     """Every glyph: code point (or a component's name) -> outline layer, or Ref for a glyph
     made of references."""
     out = {RING_NAME: ring(font)}
     _, y0, _, y1 = out[RING_NAME].boundingBox()
     out.update(figures(font, (y0 + y1) / 2))
-    for code, number in NUMBERS.items():
-        out[code] = circled(out, number)
+    by_number = {}
+    for code, number in WHITE.items():
+        out[code] = by_number[number] = circled(out, number)
+    for code, number in BLACK.items():
+        out[code] = filled(out, by_number[number])
     return out
 
 

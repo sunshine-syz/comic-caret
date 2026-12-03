@@ -109,7 +109,8 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF
 # and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
 # white ! closed to a stem of 46 and a dot of 44; and the circled figures ① … ⑳ ⓪, a ring that
-# fills its cell around figures with little room to grow: the pairs of ⑩ … ⑳ keep 32 from it.
+# fills its cell around figures with little room to grow: the pairs of ⑩ … ⑳ keep 32 from it;
+# and the black ❶ … ⓴ ⓿, which are those filled.
 SHARED_CHARS = ((frozenset(map(chr, CODES)) - {"‼"}) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
                 | frozenset(map(chr, CIRCLED)))
 

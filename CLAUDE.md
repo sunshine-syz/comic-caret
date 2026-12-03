@@ -107,7 +107,7 @@ generator's rerun test compares with `tests/sfd_files.rerun_differences()`; see
 - `tools/add_box_drawing.py`: Box Drawing and Block Elements (U+2500–U+259F).
 - `tools/add_powerline.py`: the Powerline symbols (U+E0A0–E0A2, U+E0B0–E0B3).
 - `tools/add_shapes.py`: the spinner frames (◐ ◜ ◰ ☰ ✷ …, its `CODES`) and their components.
-- `tools/add_circled.py`: the circled figures ① … ⑳ ⓪ and their components.
+- `tools/add_circled.py`: the circled figures ① … ⑳ ⓪, the black ❶ … ⓴ ⓿ and their components.
 
 After adding or redrawing any glyph, run `tools/add_marks.py`, then `tools/add_ligatures.py`
 last: a new glyph lands after the generated ones, and the last generator to run decides the

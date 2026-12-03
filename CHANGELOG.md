@@ -2,7 +2,7 @@
 
 ## 2.9 (unreleased)
 
-- New: the circled numbers `①` to `⑳` and `⓪`, each one cell wide. Without them a fallback font drew them two cells wide, and Ghostty showed such a glyph at full size before a space and shrunk into one cell before anything else, so `③ ` and `③,` came out at two sizes. The ring is 570 across, the widest a symbol may be, and the figure inside stands 0.47 as tall as it, as in Monaspace, the only reference font with them; a CJK fallback font's figure fills more of its ring. The zero inside a ring has no dot. The italic keeps them upright and the bold keeps them as the regular draws them.
+- New: the circled numbers `①` to `⑳` and `⓪`, and the black `❶` to `⓴` and `⓿`, each one cell wide. Without them a fallback font drew them two cells wide, and Ghostty showed such a glyph at full size before a space and shrunk into one cell before anything else, so `③ ` and `③,` came out at two sizes. The ring is 570 across, the widest a symbol may be, and the figure inside stands 0.47 as tall as it, as in Monaspace, the only reference font with them; a CJK fallback font's figure fills more of its ring. The zero inside a ring has no dot. A black one is its white one filled, with the same figure cut out of it. The italic keeps them upright and the bold keeps them as the regular draws them.
 
 ## 2.8 (2026-11)
 

@@ -1,4 +1,4 @@
-"""Tests for tools/add_circled.py and what the circled figures ① … ⑳ ⓪ must keep.
+"""Tests for tools/add_circled.py and what the circled figures ① … ⑳ ⓪ and ❶ … ⓴ ⓿ must keep.
 
 Run: python3 -m unittest discover tests
 
@@ -17,7 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_circled
 import lig_geometry as geo
 import measure
-from project import ADVANCE, ROOT, SFD, SYMBOL_SIDE
+from project import ADVANCE, ROOT, ROUNDING, SFD, SYMBOL_SIDE
 from sfd_files import rerun_differences
 
 GENERATOR = ROOT / "tools" / "add_circled.py"
@@ -50,7 +50,7 @@ class CircledTest(unittest.TestCase):
 
     def test_each_is_the_ring_over_its_numbers_figures(self):
         # The number is Unicode's, not the generator's table: ⑫ shows a one and a two.
-        for code in add_circled.CODES:
+        for code in add_circled.WHITE:
             number = int(unicodedata.numeric(chr(code)))
             names = [f"{add_circled.FIGURES[int(digit)]}.circled" for digit in str(number)]
             with self.subTest(char=chr(code)):
@@ -63,7 +63,7 @@ class CircledTest(unittest.TestCase):
 
     def test_figures_keep_clear_of_the_ring(self):
         close = {}
-        for code in add_circled.CODES:
+        for code in add_circled.WHITE:
             for layer in self.figures(code):
                 if (white := measure.gap(layer, self.ring)) < RING_CLEARANCE:
                     close[chr(code)] = round(white, 1)
@@ -71,7 +71,7 @@ class CircledTest(unittest.TestCase):
 
     def test_two_figures_stand_apart(self):
         close = {}
-        for code in add_circled.CODES:
+        for code in add_circled.WHITE:
             figures = self.figures(code)
             if len(figures) == 2 and (white := measure.gap(*figures)) < PAIR_CLEARANCE:
                 close[chr(code)] = round(white, 1)
@@ -79,9 +79,29 @@ class CircledTest(unittest.TestCase):
 
     def test_every_figure_stands_on_one_row(self):
         # Each figure is one component, moved only sideways: ① ⑩ ⑪ show one 1 at one height.
-        rows = {(matrix[3], matrix[5]) for code in add_circled.CODES
+        rows = {(matrix[3], matrix[5]) for code in add_circled.WHITE
                 for name, matrix, *_ in self.font[code].references}
         self.assertEqual(rows, {(1, 0)})
+
+    def test_a_black_one_is_its_white_one_filled(self):
+        # The ring filled in, with the white one's figures cut out where they stand, so a
+        # black number keeps every clearance its white one does. The number is Unicode's.
+        white = {unicodedata.numeric(chr(code)): code for code in add_circled.WHITE}
+        self.assertEqual({unicodedata.numeric(chr(code)) for code in add_circled.BLACK},
+                         set(white))
+        for code in add_circled.BLACK:
+            expected = geo.outer(self.ring)
+            for layer in self.figures(white[unicodedata.numeric(chr(code))]):
+                expected += geo.holes(layer)
+            with self.subTest(char=chr(code)):
+                glyph = self.font[code]
+                self.assertEqual(glyph.references, ())
+                # A narrowed figure's points round to whole units in the black one.
+                self.assertLessEqual(measure.outline_distance(glyph.foreground, expected),
+                                     ROUNDING)
+                # Holes, not ink laid over ink: each contour runs as the expected one does.
+                self.assertEqual(sorted(bool(c.isClockwise()) for c in glyph.foreground),
+                                 sorted(bool(c.isClockwise()) for c in expected))
 
     def test_two_side_by_side_do_not_touch(self):
         # The ring keeps a symbol's side room, so two circled numbers in a row stay apart.
