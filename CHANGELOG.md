@@ -1,5 +1,7 @@
 # Changelog
 
+## 2.9 (unreleased)
+
 ## 2.8 (2026-11)
 
 - Box-drawing lines meet across lines 1.5 em apart where the editor rounds the line up to whole pixels, as VS Code on macOS does at odd sizes: 11 px gets 17 px lines, 1.545 em. The verticals ran 85 past the line box and left a lighter row at every seam (0.69–0.78 of full ink at 11, 13 and 15 px); they now run 108 and meet in full ink from 9 to 20 px.
