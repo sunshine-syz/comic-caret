@@ -97,7 +97,10 @@ def decompose_transformed_references(font):
     for glyph in font.glyphs():
         for name, matrix, *_ in glyph.references:
             if any(abs(a - b) > 1e-6 for a, b in zip(matrix[:4], (1, 0, 0, 1))):
-                glyph.unlinkRef(name)
+                # ⑪ scales one part twice, and the Linux build's unlinkRef() draws both at
+                # once (docs/fontforge-pitfalls.md).
+                if any(part == name for part, *_ in glyph.references):
+                    glyph.unlinkRef(name)
                 decomposed.append((glyph, name, matrix))
     return decomposed
 

@@ -2,6 +2,8 @@
 
 ## 2.9 (unreleased)
 
+- New: the circled numbers `①` to `⑳` and `⓪`, each one cell wide. Without them a fallback font drew them two cells wide, and Ghostty showed such a glyph at full size before a space and shrunk into one cell before anything else, so `③ ` and `③,` came out at two sizes. The ring is 570 across, the widest a symbol may be, and the figure inside stands 0.47 as tall as it, as in Monaspace, the only reference font with them; a CJK fallback font's figure fills more of its ring. The zero inside a ring has no dot. The italic keeps them upright and the bold keeps them as the regular draws them.
+
 ## 2.8 (2026-11)
 
 - Box-drawing lines meet across lines 1.5 em apart where the editor rounds the line up to whole pixels, as VS Code on macOS does at odd sizes: 11 px gets 17 px lines, 1.545 em. The verticals ran 85 past the line box and left a lighter row at every seam (0.69–0.78 of full ink at 11, 13 and 15 px); they now run 108 and meet in full ink from 9 to 20 px.

@@ -60,6 +60,7 @@ import psMat
 
 import lig_geometry as geo
 import project
+from add_circled import CODES as CIRCLED
 from add_ligatures import GENERATED, TIGHT_ENDS
 from add_marks import MARKS
 from add_shapes import CODES
@@ -107,8 +108,10 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF
 # alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s 503,
 # and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
-# white ! closed to a stem of 46 and a dot of 44.
-SHARED_CHARS = (frozenset(map(chr, CODES)) - {"‼"}) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
+# white ! closed to a stem of 46 and a dot of 44; and the circled figures ① … ⑳ ⓪, a ring that
+# fills its cell around figures with little room to grow: the pairs of ⑩ … ⑳ keep 32 from it.
+SHARED_CHARS = ((frozenset(map(chr, CODES)) - {"‼"}) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
+                | frozenset(map(chr, CIRCLED)))
 
 # The heavy marks, each drawn as its light glyph pushed out (docs/design-notes.md), and that
 # glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, and ➜ for →. Each grows by the pen scaled by how

@@ -81,11 +81,13 @@ SLANTED, UPRIGHT, CURSIVE, MIRRORED, AGAINST = (
 MIRRORS = {"quoteleft": "quoteright"}  # glyph: the italic glyph it mirrors
 AGAINST_SLANT = ("grave",)
 
-# The blocks that stay upright: Miscellaneous Technical (⏺ ⏵ ⏸ ⏹ ⎿ ⌘ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎), Box Drawing
-# through Dingbats (the block elements, geometric shapes, ☐ ☑ ☒ ⚠ and ✓ ✗ ✶), Braille,
-# Miscellaneous Mathematical Symbols-B (⧉ ⦾ ⦿ ⧇ ⧆), the Powerline symbols and �.
-UPRIGHT_BLOCKS = (range(0x2300, 0x2400), range(0x2500, 0x27C0), range(0x2800, 0x2900),
-                  range(0x2980, 0x2A00), range(0xE000, 0xF900), range(0xFFF0, 0x10000))
+# The blocks that stay upright: Miscellaneous Technical (⏺ ⏵ ⏸ ⏹ ⎿ ⌘ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎), Enclosed
+# Alphanumerics (① … ⑳ ⓪, whose ring Monaspace's italic keeps round), Box Drawing through
+# Dingbats (the block elements, geometric shapes, ☐ ☑ ☒ ⚠ and ✓ ✗ ✶), Braille, Miscellaneous
+# Mathematical Symbols-B (⧉ ⦾ ⦿ ⧇ ⧆), the Powerline symbols and �.
+UPRIGHT_BLOCKS = (range(0x2300, 0x2400), range(0x2460, 0x2500), range(0x2500, 0x27C0),
+                  range(0x2800, 0x2900), range(0x2980, 0x2A00), range(0xE000, 0xF900),
+                  range(0xFFF0, 0x10000))
 # Inside those blocks, what a pen writes: the heavy > < → of prompts, ⎯ (the -- line's middle
 # piece, which must join it) and ⍽, ␣'s sibling.
 SLANTED_CHARS = frozenset("❮❯❰❱➜⎯⍽")

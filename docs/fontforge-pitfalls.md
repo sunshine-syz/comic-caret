@@ -35,7 +35,14 @@ around. Read this before writing code that edits the SFD.
   A saved `Validated:` line survives reopening, width changes and `autoHint()`; assigning the
   glyph a fresh `fontforge.layer()` clears it, and a blank glyph then saves without `Fore`.
 - `glyph.unlinkRef()` unlinks only the first reference, and `glyph.unlinkRef(name)` only
-  the first reference to `name`; call it once for each reference to unlink.
+  the first reference to `name`; call it once for each reference to unlink. The Linux build's
+  `unlinkRef(name)` unlinks every reference to `name` at once, and a second call then fails
+  with "No reference named": before each call, check that the glyph still refers to `name`
+  (`decompose_transformed_references()` in `tools/generate.py`, for ⑪'s two ones).
+- `validate()` takes one of two references to the same glyph for a contour running the wrong
+  way (0x8) when both scale it in height alike and stand on one row: two `one.small` at
+  0.82 did, whatever their distance. Scaled in width only they pass, so ⑪'s figures get
+  their height in the component.
 - `glyph.references` gives `(name, matrix, selected)` triples; unpack them with
   `name, matrix, *_`. Assigning `(name, matrix)` pairs works, but they are written to the SFD
   in reverse order; assign them reversed to keep the file's order.

@@ -40,6 +40,17 @@ them. The exceptions:
   ◆ at 0.38 inside, 49 clear of the ring: over twice `SYMBOL_SIDE`, under ◉'s 70, as ◇'s ring
   leaves less room than ○'s (Maple Mono's ◈, the only reference's, keeps 64 in a lighter
   ring).
+- ① … ⑳ ⓪ are one cell wide, as Monaspace's are, the only reference's with them: a fallback
+  font's are two cells wide, and Ghostty draws those at full size before a space and shrunk
+  into one cell before anything else. The ring is ●'s outline 570 across, the widest a
+  symbol may be, with a stroke of 46, ◦'s (Monaspace's ring is 0.47 of its stem). The figures
+  are the small figures of the superscripts at 0.82 of their height, 270: 0.47 of the ring's
+  height, Monaspace's share, where the small figures whole (0.58) read as large as a CJK
+  fallback font's. Their level strokes thin to 41 with the height and their stems stay 54.
+  Two figures are each narrowed to 0.76, so their stems are 41, and stand 33 apart, as
+  Monaspace's closest pair. The zero has no dot: no O stands beside it in a ring, and the dot
+  filled the narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its
+  ring, and the bold keeps them as drawn: the pairs keep only 32 from the ring.
 - ↯ is a bolt in ↓'s stroke that runs into ↓'s own shaft and head, so it stands and weighs as
   the arrows beside it do. No reference has it.
 - The keyboard symbols ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⏎ take the same 0.79 stroke, for their detail, so key
