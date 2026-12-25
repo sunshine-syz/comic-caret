@@ -10,8 +10,10 @@ import unittest
 import fontforge
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
 import make_bold
 import make_italic
+from helpers import SfdTestCase
 from project import BOLD_SFD, ITALIC_SFD, ROOT, SFD
 
 HOME = "https://github.com/sunshine-syz/comic-caret"
@@ -48,15 +50,14 @@ def lang_name_fields(path):
     return []
 
 
-class MetadataTest(unittest.TestCase):
-    sfd = SFD
+class MetadataTest(SfdTestCase):
     # PostScript name, full name, the subfamily FontForge derives from them, the italic angle
     # and the OS/2 style bit: what apps pair the styles of a family by.
     style = ("ComicCaret-Regular", "Comic Caret Regular", "Regular", 0, REGULAR_BIT)
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.names = {strid: text for lang, strid, text in cls.font.sfnt_names
                      if lang == "English (US)"}
 

@@ -14,10 +14,12 @@ import fontforge
 import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
 import lig_geometry as geo
 import measure
+from helpers import SfdTestCase
 from measure import outline
-from project import BOLD_SFD, SFD, WOBBLE
+from project import BOLD_SFD, WOBBLE
 
 # Google Fonts' Greek Core (the glyphsets package), less what Latin Core already covers:
 # the numeral signs, question mark, tonos, dialytika tonos and ano teleia, the alphabet with its
@@ -43,13 +45,8 @@ THETA_GAP = 56
 BOLD_THETA_GAP = 38
 
 
-class GreekTest(unittest.TestCase):
-    sfd = SFD
+class GreekTest(SfdTestCase):
     theta_gap = THETA_GAP
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def glyph(self, char):
         return self.font[ord(char)]

@@ -17,7 +17,7 @@ import psMat
 
 import lig_geometry as geo
 from add_box_drawing import LIGHT
-from project import ADVANCE, CELL_REACH, LINE_BOTTOM, LINE_TOP, run_generator, validation_errors
+from project import ADVANCE, CELL_REACH, LINE_BOTTOM, LINE_TOP, invalid_glyphs, run_generator
 
 BRANCH, LINE_NUMBER, PADLOCK = 0xE0A0, 0xE0A1, 0xE0A2
 RIGHT_SOLID, RIGHT_THIN, LEFT_SOLID, LEFT_THIN = 0xE0B0, 0xE0B1, 0xE0B2, 0xE0B3
@@ -186,21 +186,10 @@ def build(font):
             LEFT_THIN: geo.mirrored_x(right_thin, ADVANCE / 2)}
 
 
-def add_glyphs(font, outlines):
-    for code, layer in outlines.items():
-        glyph = font[code] if code in font else font.createChar(code, f"uni{code:04X}")
-        glyph.references = ()
-        glyph.foreground = layer
-        glyph.correctDirection()
-        glyph.width = ADVANCE
-        glyph.autoHint()
-
-
 def invalid(font):
     """{glyph name: validate() flags} of the symbols that fail validate()."""
-    return {font[code].glyphname: flags for code in CODES
-            if (flags := validation_errors(font[code]))}
+    return invalid_glyphs(font, CODES)
 
 
 if __name__ == "__main__":
-    run_generator(__file__, __doc__, lambda font: add_glyphs(font, build(font)), invalid)
+    run_generator(__file__, __doc__, lambda font: geo.write_glyphs(font, build(font)), invalid)

@@ -9,14 +9,13 @@ import sys
 import unicodedata
 import unittest
 
-import fontforge
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 # the SFD comparison
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_circled
 import lig_geometry as geo
 import measure
+from helpers import SfdTestCase
 from project import ADVANCE, ROOT, ROUNDING, SFD, SYMBOL_SIDE
 from sfd_files import rerun_differences
 
@@ -36,10 +35,10 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(rerun_differences(SFD, GENERATOR), [])
 
 
-class CircledTest(unittest.TestCase):
+class CircledTest(SfdTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
+        super().setUpClass()
         cls.ring = measure.ink(cls.font, add_circled.RING_NAME)
 
     def figures(self, code):

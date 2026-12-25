@@ -26,7 +26,15 @@ import project
 import sfnt
 from add_marks import MARKS, is_top
 from bump_version import font_version, sfd_version
-from helpers import CIRCUMFLEX_STACKS, NerdBuilds, require_current_build, require_uvx
+from helpers import (
+    CIRCUMFLEX_STACKS,
+    NerdBuilds,
+    nerd_fonts,
+    newest_sfd,
+    require_current_build,
+    require_uvx,
+    style_of,
+)
 from make_italic import SLANT, UPRIGHT, encoded_style
 from measure import gap, ink
 from project import (
@@ -42,9 +50,6 @@ from project import (
     STYLES,
     font_file,
     is_alphanumeric,
-    nerd_fonts,
-    newest_sfd,
-    style_of,
     takes_no_cell,
 )
 

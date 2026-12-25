@@ -9,10 +9,13 @@ import sys
 import unittest
 
 import fontforge
+import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
 import add_ligatures
 import lig_geometry as geo
+from helpers import SfdTestCase
 from make_bold import HEAD_WHITE, PEN
 from measure import gap, horizontal_edges, ink, spans_at_x, spans_at_y, vertical_edges
 from project import ADVANCE, AXIS, BOLD_SFD, OVERLAP, ROUNDING, SFD, WOBBLE
@@ -90,14 +93,27 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(matching, set(add_ligatures.build(font)))
 
 
-class MeasurementTest(unittest.TestCase):
+def end_centre(angle, above):
+    """(x, y): the centre of the round end of the arm of `angle` above or below the axis, half
+    a stroke back from the arm's far end along its middle line. ARM_ENDS holds them for < and
+    > as drawn, rounded to whole units: it misses these centres by 0.5 at most."""
+    _, y0, _, y1 = angle.boundingBox()
+    rise = (y1 if above else y0) - AXIS
+    (ax, ay), (bx, by) = (add_ligatures.middle_at(angle, AXIS + k * rise) for k in (0.3, 0.65))
+    direction = math.atan2(by - ay, bx - ax)
+    # Laid along +x from (ax, ay), the arm's far end is its right edge.
+    arm = geo.trim(angle, y0=AXIS) if above else geo.trim(angle, y1=AXIS)
+    flat = geo.transformed(arm, geo.about(psMat.rotate(-direction), ax, ay))
+    far = flat.boundingBox()[2]
+    _, low, _, high = geo.trim(flat, x0=(ax + far) / 2 - 1, x1=(ax + far) / 2 + 1).boundingBox()
+    reach = far - ax - (high - low) / 2
+    return ax + reach * math.cos(direction), ay + reach * math.sin(direction)
+
+
+class MeasurementTest(SfdTestCase):
     """The generator's constants are measurements of - = _ # ~ < > | : ; and fail here once one
     of those glyphs is redrawn. Without this, the generator would cut and snap the new
     outlines at the old places, and every other check would pass."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
 
     def only(self, spans, what):
         self.assertEqual(len(spans), 1, f"expected one stroke {what}, got {spans}")
@@ -162,7 +178,7 @@ class MeasurementTest(unittest.TestCase):
                 self.assertAlmostEqual(x1 if name == "greater" else x0, tip, delta=2)
                 # The arm ends are their round ends' centres, rounded to whole units.
                 for end, above in zip(al.ARM_ENDS[name], (True, False), strict=True):
-                    for constant, found in zip(end, al.end_centre(angle, above), strict=True):
+                    for constant, found in zip(end, end_centre(angle, above), strict=True):
                         self.assertAlmostEqual(constant, found, delta=ROUNDING)
 
     def test_arm_straight_lies_between_the_halves_reach_and_the_cap(self):
@@ -204,13 +220,9 @@ class MeasurementTest(unittest.TestCase):
                                        delta=0.05 * middle)
 
 
-class TwoHeadsTest(unittest.TestCase):
+class TwoHeadsTest(SfdTestCase):
     """->> <<-: the white between the two heads, at least Fira Code's."""
-    sfd, head_gap = SFD, FIRA_HEAD_GAP
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+    head_gap = FIRA_HEAD_GAP
 
     def test_two_heads_stay_apart(self):
         for glyph in ("greater.twohead", "less.twohead"):
@@ -224,13 +236,8 @@ class BoldTwoHeadsTest(TwoHeadsTest):
     sfd, head_gap = BOLD_SFD, HEAD_WHITE
 
 
-class TwoWayHeadsTest(unittest.TestCase):
+class TwoWayHeadsTest(SfdTestCase):
     """<-> <==>: a head each way, standing level; one taller than the other reads as a slip."""
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_two_way_heads_stand_level(self):
         for left, right in (("less.arrow", "greater.arrow"), ("less.darrow", "greater.darrow")):
@@ -245,13 +252,8 @@ class BoldTwoWayHeadsTest(TwoWayHeadsTest):
     sfd = BOLD_SFD
 
 
-class WaveArrowTest(unittest.TestCase):
+class WaveArrowTest(SfdTestCase):
     """~~> <~: the wave runs into the head without a crack beside the arm it runs along."""
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_no_crack_beside_an_arm(self):
         # A white narrower across than the bold pen is wide, running on for twice that, is a
@@ -274,13 +276,9 @@ class BoldWaveArrowTest(WaveArrowTest):
     sfd = BOLD_SFD
 
 
-class OrEqualTest(unittest.TestCase):
+class OrEqualTest(SfdTestCase):
     """<= >=: the bar stands clear of the lower arm, by at least the narrower reference's."""
-    sfd, white = SFD, OR_EQUAL_WHITE
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+    white = OR_EQUAL_WHITE
 
     def test_bar_stands_clear_of_the_arm(self):
         # At 54 the bold's bar and arm read as one stroke at 12 px, so <= read as <.
@@ -295,13 +293,7 @@ class BoldOrEqualTest(OrEqualTest):
     sfd, white = BOLD_SFD, BOLD_OR_EQUAL_WHITE
 
 
-class PointTest(unittest.TestCase):
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
+class PointTest(SfdTestCase):
     def bend(self, glyph, side, lowest=None):
         """The most the glyph's outer edge on `side` bends outward from one row to the next,
         within 40 rows of its point, from `lowest` up."""
@@ -331,12 +323,8 @@ class BoldPointTest(PointTest):
     sfd = BOLD_SFD
 
 
-class EasedTest(unittest.TestCase):
+class EasedTest(SfdTestCase):
     """eased(), which turns the arms of <= >= apart about their point."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
 
     def test_turning_keeps_every_corner(self):
         # An on-curve point turns with its handles, so a smooth point stays smooth.
@@ -354,11 +342,7 @@ class EasedTest(unittest.TestCase):
         self.assertEqual([(point.x, point.y) for contour in layer for point in contour], drawn)
 
 
-class GlyphShapeTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
-
+class GlyphShapeTest(SfdTestCase):
     def mean_weights(self, name):
         """Mean stroke weights along the upper arm's height, left to right. Hand-drawn strokes
         vary in width along their length, so a single height would compare unlike parts."""

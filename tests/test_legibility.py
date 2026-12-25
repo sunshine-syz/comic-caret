@@ -23,7 +23,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' s
 import lig_geometry as geo
 import make_bold
 import measure
-from helpers import CIRCUMFLEX_STACKS, hyphen_stroke
+from helpers import CIRCUMFLEX_STACKS, SfdTestCase, hyphen_stroke
 from project import (
     ADVANCE,
     BOLD_SFD,
@@ -42,14 +42,9 @@ def offsets(glyph, name):
     return sorted((matrix[4], matrix[5]) for ref, matrix, *_ in glyph.references if ref == name)
 
 
-class LookalikeTest(unittest.TestCase):
-    sfd = SFD
+class LookalikeTest(SfdTestCase):
     # Than o and ø: the narrowest references', at our advance.
     circle_wider, empty_set_wider = 85, 96
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_l_ends_in_a_tail_where_1_has_a_foot(self):
         # 30 units up, 1's foot spans the glyph; l's tail covers little more than half as much
@@ -117,13 +112,7 @@ class LookalikeTest(unittest.TestCase):
         self.assertLess(aspect("◇"), aspect("◊"))
 
 
-class ColonTest(unittest.TestCase):
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
+class ColonTest(SfdTestCase):
     def test_colon_is_two_periods_from_the_baseline_to_the_x_height(self):
         colon = self.font["colon"]
         self.assertEqual(len(colon.foreground), 0)
@@ -148,13 +137,7 @@ PAIRS = {"parenright": "parenleft", "bracketright": "bracketleft", "braceright":
          "uni27E9": "uni27E8"}
 
 
-class BracketTest(unittest.TestCase):
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
+class BracketTest(SfdTestCase):
     def test_bar_stands_inside_the_brackets_and_centred_on_them(self):
         # As in every reference, so | doesn't hang below ] in [x|y], (a|b) and {|x| x}.
         _, bottom, _, top = self.font["parenleft"].boundingBox()
@@ -224,14 +207,9 @@ BOLD_FLOORS = {
 }
 
 
-class CounterTest(unittest.TestCase):
-    sfd = SFD
+class CounterTest(SfdTestCase):
     floors = FLOORS
     narrow = NARROW_COUNTERS
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_counters_keep_their_floors(self):
         cap_height = self.font["H"].boundingBox()[3]
@@ -297,8 +275,7 @@ BOLD_MARK_FLOORS = {
 }
 
 
-class MarkTest(unittest.TestCase):
-    sfd = SFD
+class MarkTest(SfdTestCase):
     floors = MARK_FLOORS
     # Intel One Mono's acute against its period, the references' widest (Fira Code 1.34, Maple
     # Mono 0.97): where they differ on how distinct a character is, Intel One Mono decides.
@@ -306,10 +283,6 @@ class MarkTest(unittest.TestCase):
     # Fira Code's ring counter at the ring's middle, the references' narrowest, x scaled to our
     # cell (Maple Mono 120, Intel One Mono 163).
     ring_counter = 108
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_acute_stands_apart_from_the_dot(self):
         # At 11-16 px an acute as narrow as i's dot reads as one: í as i.
@@ -576,15 +549,10 @@ BOLD_WIDTHS = {
 }
 
 
-class WidthTest(unittest.TestCase):
+class WidthTest(SfdTestCase):
     """The glyphs the 550 cell squeezed stay within the references' range of widths in the
     600 cell."""
-    sfd = SFD
     widths = WIDTHS
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_widened_glyphs_stay_within_the_references(self):
         # Give or take the hand's wobble.
@@ -604,14 +572,13 @@ AT_GAP, AT_COUNTER = 86, 116
 BOLD_AT_GAP, BOLD_AT_COUNTER = 32, 87
 
 
-class AtSignTest(unittest.TestCase):
+class AtSignTest(SfdTestCase):
     """@ is an a inside a loop; the white inside it stays as open as in the references."""
-    sfd = SFD
     at_gap, at_counter = AT_GAP, AT_COUNTER
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.at = cls.font["at"].foreground
 
     def test_loop_stays_open_round_one_counter(self):
@@ -647,9 +614,8 @@ class AtSignTest(unittest.TestCase):
             self.assertGreaterEqual(white, self.stem_white())
 
 
-class LetterFollowUpTest(unittest.TestCase):
+class LetterFollowUpTest(SfdTestCase):
     """Ƿ, G and 5 set apart from P and 6, and S from 5."""
-    sfd = SFD
     five_top = 100  # the highest 5's lower terminal may reach
     G_bar_white = 138  # Maple Mono's, the narrowest reference's (Fira Code 167, Intel 160)
     # In cap heights. How much further under its top S's upper end hangs than 5's bar: Intel
@@ -659,10 +625,6 @@ class LetterFollowUpTest(unittest.TestCase):
     # In cap heights, the white between c's ends: Intel One Mono's, the narrowest reference's
     # (Maple Mono 0.384, Fira Code 0.455).
     c_opening = 0.342
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_G_bar_stands_clear_of_the_left_stroke(self):
         # Closer, the bar closes G's lower half into 6's loop. Measured across 0.3-0.55 of the
@@ -726,18 +688,13 @@ class LetterFollowUpTest(unittest.TestCase):
         self.assertLessEqual(top, self.five_top)
 
 
-class DotsTest(unittest.TestCase):
+class DotsTest(SfdTestCase):
     """… and ÷ keep dots smaller than `.`, as in all three references. ? and ! keep their dot
     clear of the stroke above it, and stand one height."""
-    sfd = SFD
     divide_white = 81  # between ÷'s dots and its bar: the narrowest reference's
     # Between the dot of ? or ! and the stroke above it, at our cap height: Maple Mono's 88, the
     # narrowest reference's (Fira Code's 102, Intel One Mono's 133).
     point_white = 88
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def dots(self, name):
         """The boxes of the glyph's own contours, left to right and bottom to top."""

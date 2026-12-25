@@ -11,14 +11,12 @@ import subprocess
 import sys
 import unittest
 
-import fontforge
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
 import lig_geometry as geo
 from add_ligatures import GENERATED, TIGHT_KEEP
 from add_marks import MARKS
-from helpers import NerdBuilds, require_current_build
+from helpers import NerdBuilds, SfdTestCase, require_current_build, style_of
 from measure import gap, ink, spans_at_x, vertical_edges
 from project import (
     ADVANCE,
@@ -31,7 +29,6 @@ from project import (
     SYMBOL_SIDE,
     font_file,
     shaped,
-    style_of,
 )
 
 FONTS = [font_file(style, ext) for style in STYLES for ext in FORMATS]
@@ -565,17 +562,16 @@ class LigatureShapingTest(unittest.TestCase):
         self.assertEqual(sorted(made - reached), [])
 
 
-class SeamTest(unittest.TestCase):
+class SeamTest(SfdTestCase):
     """The pieces of a run meet across each seam. On the regular and the bold: the italic's
     pieces are the regular's sheared about one pivot (tests/test_make_italic.py), so they meet
     as those do; the bold's are the regular's grown by the pen, which can grow two pieces'
     ends apart where they leave the seam at different slants."""
-    sfd = SFD
 
     @classmethod
     def setUpClass(cls):
         require_current_build()
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
 
     def test_joined_pieces_meet_without_a_step(self):
         # A piece that runs on is cut flat at its cell's edge, and the next begins with the
@@ -598,12 +594,11 @@ class BoldSeamTest(SeamTest):
     sfd = BOLD_SFD
 
 
-class TightPairTest(unittest.TestCase):
+class TightPairTest(SfdTestCase):
     """A tightened pair keeps at least the white two symbols side by side keep (twice
     SYMBOL_SIDE), so it reads as two characters, not one blot, and a three keeps its pair's
     white. On the regular and the bold, whose pen grows the glyphs toward each other; the
     italic's are the regular's sheared."""
-    sfd = SFD
     # A glyph moved in by a pair (name.tight_r, name.tight_l) or a three (name.tight_r2, ...).
     TIGHT = re.compile(rf"({'|'.join(TIGHT_KEEP)})\.tight_[lr]2?")
     # ++'s and +++'s bars join, as Fira Code's and Maple Mono's do
@@ -613,7 +608,7 @@ class TightPairTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         require_current_build()
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.whites = {}  # most pairs come up in many texts
 
     def white(self, left, right):

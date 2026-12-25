@@ -171,7 +171,8 @@ deliberate change, and only until it is regenerated.
   metadata, built-font and shaping suites run on all three styles. The rules on glyphs and
   classes run on the regular and, through their `Bold` subclasses, on the bold; the italic
   follows the regular through `test_make_italic.py`.
-- A new rule class on glyphs the bold grows gets a `Bold` subclass (`sfd = BOLD_SFD`). Where
+- A rule class on glyphs extends `helpers.SfdTestCase`, which opens the SFD as `self.font`; one
+  on glyphs the bold grows gets a `Bold` subclass (`sfd = BOLD_SFD`). Where
   the bold needs its own threshold, take it from a reference bold or from the pen, and set it
   on that subclass.
 - Prefer a class rule: add a new glyph to its class in `test_consistency.py` (`ROWS`,
@@ -193,7 +194,8 @@ deliberate change, and only until it is regenerated.
 - Shared helpers have one home: font-wide constants and code-point classes in `tools/project.py`
   (the line box, `AXIS`, `ROUNDING`, `WOBBLE`, `is_letter()`), font-table reading and writing in
   `tools/sfnt.py`, outline measurements in `tools/measure.py`, the outline builders the
-  generators share (`polygon`, `stroked`, `clip`, ...) in `tools/lig_geometry.py`, SFD
+  generators share (`polygon`, `stroked`, `clip`, ...) and what writes their glyphs into the
+  SFD (`Ref`, `write_glyphs()`) in `tools/lig_geometry.py`, SFD
   comparing in `tests/sfd_files.py`, and other test-only helpers in `tests/helpers.py`. A generator
   never borrows another generator's helpers (a constant such as a stroke weight is fine), and a test
   module never imports from another test module.

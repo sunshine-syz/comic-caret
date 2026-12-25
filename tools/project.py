@@ -14,7 +14,6 @@ ITALIC_SFD = ROOT / "src" / "ComicCaret-Italic.sfd"  # derived from it by tools/
 BOLD_SFD = ROOT / "src" / "ComicCaret-Bold.sfd"  # derived from it by tools/make_bold.py
 STYLES = {"Regular": SFD, "Italic": ITALIC_SFD, "Bold": BOLD_SFD}
 REFERENCE_DIR = ROOT / "build" / "cache" / "reference"  # the italic references are in italic/
-NERD_DIR = ROOT / "build" / "nerd"  # the patched fonts of ./build.sh --nerd and --release
 ADVANCE = 600  # every glyph's advance width
 # The least room a symbol keeps from each cell edge: two side by side keep 30 between them,
 # open at 16 px.
@@ -109,11 +108,6 @@ def shaped(font, text, *options):
     return json.loads(result.stdout)
 
 
-def newest_sfd():
-    """When any SFD last changed: a build older than this predates the glyphs it shows."""
-    return max(sfd.stat().st_mtime for sfd in STYLES.values())
-
-
 def stale_build(styles=tuple(STYLES), formats=FORMATS):
     """Why the built fonts of `styles` in `formats` don't show their SFD's glyphs, or None."""
     for style in styles:
@@ -124,26 +118,17 @@ def stale_build(styles=tuple(STYLES), formats=FORMATS):
     return None
 
 
-def style_of(font):
-    """The style of a built font, plain or Nerd Fonts patched: the last part of its name."""
-    return font.stem.split("-")[-1]
-
-
-def nerd_fonts():
-    """The Nerd Fonts builds in NERD_DIR as (current, stale), each sorted.
-
-    A font is current when it is newer than every SFD, so it was built after the last change to
-    the glyphs; a stale one predates them and says nothing about the font as it is now.
-    """
-    newest = newest_sfd()
-    fonts = sorted(NERD_DIR.glob("*.[ot]tf"))
-    return ([f for f in fonts if f.stat().st_mtime > newest],
-            [f for f in fonts if f.stat().st_mtime <= newest])
-
-
 def validation_errors(glyph):
     """The glyph's validate() flags, without the bit that only records that it was checked."""
     return glyph.validate(True) & ~_VALIDATED
+
+
+def invalid_glyphs(font, keys, allowed=None):
+    """{glyph name: validation_errors()} of the glyphs at `keys`, code points or names, that
+    fail validate(). `allowed` holds the flags a key may raise."""
+    allowed = allowed or {}
+    return {font[key].glyphname: flags for key in keys
+            if (flags := validation_errors(font[key]) & ~allowed.get(key, 0))}
 
 
 def classify(font, known, of_code, unused):

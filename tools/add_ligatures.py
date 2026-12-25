@@ -19,7 +19,7 @@ import psMat
 
 import lig_geometry as geo
 import measure
-from project import ADVANCE, AXIS, OVERLAP, ROOT, WOBBLE, run_generator, validation_errors
+from project import ADVANCE, AXIS, OVERLAP, ROOT, WOBBLE, invalid_glyphs, run_generator
 
 FEA = ROOT / "src" / "ligatures.fea"
 LINE_EXTENSION = 0x23AF
@@ -96,9 +96,9 @@ EQUAL_PITCH = 338 - 131  # distance between the two = bars
 # <= >=: the arms of < > turned flatter about the point and lengthened so their ends keep
 # their height, widening the angle from 425 to 519, Fira Code's 1.10 x-heights.
 ANGLE_WIDTH_GAIN = 94
-# The centres of the round ends of >'s arms, upper then lower, as end_centre() measures them.
-# The hand-drawn arms differ, so each has its own. < is > turned 180° about the middle of the
-# cell on the axis, so its ends are these turned.
+# The centres of the round ends of >'s arms, upper then lower, as end_centre() in
+# tests/test_add_ligatures.py measures them. The hand-drawn arms differ, so each has its own.
+# < is > turned 180° about the middle of the cell on the axis, so its ends are these turned.
 GREATER_ENDS = ((141, 494), (142, 61))
 ARM_ENDS = {"greater": GREATER_ENDS,
             "less": tuple((ADVANCE - x, 2 * AXIS - y) for x, y in reversed(GREATER_ENDS))}
@@ -700,23 +700,6 @@ def pipes(font):
     return geo.moved(symbol, -ADVANCE / 2 - (x0 + x1) / 2, 0)
 
 
-def end_centre(angle, above):
-    """(x, y): the centre of the round end of the arm of `angle` above or below the axis, half
-    a stroke back from the arm's far end along its middle line. ARM_ENDS holds them for < and
-    > as drawn, rounded to whole units: it misses these centres by 0.5 at most."""
-    _, y0, _, y1 = angle.boundingBox()
-    rise = (y1 if above else y0) - AXIS
-    (ax, ay), (bx, by) = (middle_at(angle, AXIS + k * rise) for k in (0.3, 0.65))
-    direction = math.atan2(by - ay, bx - ax)
-    # Laid along +x from (ax, ay), the arm's far end is its right edge.
-    arm = geo.trim(angle, y0=AXIS) if above else geo.trim(angle, y1=AXIS)
-    flat = geo.transformed(arm, geo.about(psMat.rotate(-direction), ax, ay))
-    far = flat.boundingBox()[2]
-    _, low, _, high = geo.trim(flat, x0=(ax + far) / 2 - 1, x1=(ax + far) / 2 + 1).boundingBox()
-    reach = far - ax - (high - low) / 2
-    return ax + reach * math.cos(direction), ay + reach * math.sin(direction)
-
-
 def tail(font):
     """> as the tail of >=>, and mirrored, of <=<: each arm runs into an = bar, and the bars
     carry on into the next cell, so the point between them stays open. The head stands where
@@ -870,8 +853,8 @@ def merge_features(font):
 
 def invalid(font):
     """{glyph name: validate() flags} of the generated glyphs that fail validate()."""
-    return {glyph.glyphname: flags for glyph in font.glyphs()
-            if GENERATED.fullmatch(glyph.glyphname) and (flags := validation_errors(glyph))}
+    return invalid_glyphs(font, [glyph.glyphname for glyph in font.glyphs()
+                                 if GENERATED.fullmatch(glyph.glyphname)])
 
 
 def generate(font):

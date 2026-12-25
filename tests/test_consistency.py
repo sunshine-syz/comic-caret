@@ -17,7 +17,6 @@ import sys
 import unicodedata
 import unittest
 
-import fontforge
 import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
@@ -25,7 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' s
 import add_box_drawing
 import lig_geometry as geo
 import measure
-from helpers import CIRCUMFLEX_STACKS, ROW_TOLERANCE
+from helpers import CIRCUMFLEX_STACKS, ROW_TOLERANCE, SfdTestCase
 from measure import area, outline
 from project import (
     ADVANCE,
@@ -34,7 +33,6 @@ from project import (
     CELL_REACH,
     MARK_CLEARANCE,
     ROUNDING,
-    SFD,
     WOBBLE,
     is_letter,
     is_mark,
@@ -126,13 +124,7 @@ def box(font, char):
     return font[ord(char)].boundingBox()
 
 
-class PlacementTest(unittest.TestCase):
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
+class PlacementTest(SfdTestCase):
     def test_letters_and_figures_sit_on_their_rows(self):
         off = {}
         for row, (chars, edge) in ROWS.items():
@@ -205,12 +197,10 @@ class PlacementTest(unittest.TestCase):
                     self.assertEqual(outline(self.font[ord(left)].foreground), outline(mirrored))
 
 
-class CompositionTest(unittest.TestCase):
-    sfd = SFD
-
+class CompositionTest(SfdTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.accented = [g for g in cls.font.glyphs() if is_letter(g.unicode)
                         and len(unicodedata.normalize("NFD", chr(g.unicode))) > 1]
 
@@ -376,15 +366,14 @@ def anchor(glyph, name, kind):
                  if cls == name and what == kind), None)
 
 
-class MarkTest(unittest.TestCase):
+class MarkTest(SfdTestCase):
     """Combining marks draw over the cell, where terminals that don't shape text put them, and
     their anchors carry them onto the glyph before them in shaped text."""
 
-    sfd = SFD
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.marks = [g for g in cls.font.glyphs() if is_mark(g.unicode)]
         cls.mark_names = {g.glyphname for g in cls.marks}
         cls.side = {g.glyphname: "top" if anchor(g, "top", "mark") else "bottom"
@@ -506,10 +495,10 @@ class BoldMarkTest(MarkTest):
     sfd = BOLD_SFD
 
 
-class BoxDrawingTest(unittest.TestCase):
+class BoxDrawingTest(SfdTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
+        super().setUpClass()
         cls.bottom, cls.top = cls.font.hhea_descent, cls.font.hhea_ascent
 
     def ink(self, char):
@@ -604,10 +593,10 @@ class BoxDrawingTest(unittest.TestCase):
         self.assertEqual(off, {})
 
 
-class BlockElementTest(unittest.TestCase):
+class BlockElementTest(SfdTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
+        super().setUpClass()
         cls.bottom, cls.top = cls.font.hhea_descent, cls.font.hhea_ascent
 
     def ink(self, code):

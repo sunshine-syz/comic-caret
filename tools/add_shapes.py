@@ -26,7 +26,7 @@ import psMat
 
 import lig_geometry as geo
 import measure
-from project import ADVANCE, AXIS, run_generator, validation_errors
+from project import ADVANCE, AXIS, invalid_glyphs, run_generator
 
 CX = ADVANCE / 2  # the cell's middle; ○ ● ☐ ■ center on it and on AXIS
 DEG = math.pi / 180
@@ -102,28 +102,10 @@ CODES = (*HALVES, *CIRCLE_QUADRANTS, *ARCS, *SQUARE_QUADRANTS,
          WHITE_PARALLELOGRAM, DOUBLE_EXCLAMATION)
 
 
-class Ref:
-    """A glyph made of references: [(glyph name, matrix)], in the order the SFD lists them."""
-
-    def __init__(self, *parts):
-        self.parts = parts
-
-
-def glyph_for(font, key):
-    """The glyph at a code point, or with a name for a component, created if missing."""
-    if key in font:
-        return font[key]
-    if not isinstance(key, str):
-        return font.createChar(key, f"uni{key:04X}")
-    glyph = font.createChar(-1, key)
-    font.encoding = "UnicodeBmp"  # an unencoded glyph switches the font to a Custom encoding
-    return glyph
-
-
 def weighted(font, key, layer, delta):
     """`layer` with its strokes `delta` heavier. changeWeight only works on a glyph, so the
     glyph at `key`, which the caller is about to redraw, is the workspace."""
-    glyph = glyph_for(font, key)
+    glyph = geo.glyph_for(font, key)
     glyph.references = ()
     glyph.foreground = layer
     glyph.changeWeight(delta, "CJK", 0, 0, "auto")
@@ -219,7 +201,7 @@ def square_cuts(font):
     out = {}
     for code, cut in SQUARE_QUADRANTS.items():
         out[SQUARE_QUARTERS[code]] = geo.cleanup(geo.trim(shrunk, **cut))
-        out[code] = Ref((f"uni{BOX:04X}", psMat.identity()), (SQUARE_QUARTERS[code], psMat.identity()))
+        out[code] = geo.Ref((f"uni{BOX:04X}", psMat.identity()), (SQUARE_QUARTERS[code], psMat.identity()))
     # ◢: ■'s lower right half with every corner rounded as ■'s are, as ▲ ▶ ◆ are. Its sharp
     # corners stand out past ■'s box by the radius times √2, so the rounded ones reach the
     # box: cut from ■ corner to corner, they fell 11 short of it, and stayed sharp.
@@ -228,8 +210,8 @@ def square_cuts(font):
     lower_right.round()
     out[LOWER_RIGHT] = lower_right
     out[LOWER_LEFT] = geo.mirrored_x(lower_right, CX)
-    out[UPPER_LEFT] = Ref((f"uni{LOWER_RIGHT:04X}", geo.turned(CX, AXIS)))
-    out[UPPER_RIGHT] = Ref((f"uni{LOWER_LEFT:04X}", geo.turned(CX, AXIS)))
+    out[UPPER_LEFT] = geo.Ref((f"uni{LOWER_RIGHT:04X}", geo.turned(CX, AXIS)))
+    out[UPPER_RIGHT] = geo.Ref((f"uni{LOWER_LEFT:04X}", geo.turned(CX, AXIS)))
     # ▯: ☐ with the straight middle of its top and bottom shrunk, its corners kept.
     narrow = geo.centred(geo.stretch_span(box, x0 + 100, x1 - 100, BAR_WIDTH - (x1 - x0)), CX, AXIS)
     out[WHITE_BAR] = geo.cleanup(narrow)
@@ -249,15 +231,15 @@ def rings(font):
     shrink = (bx1 - bx0 - 2 * (BULLSEYE_WHITE - (bx0 - inner))) / (bx1 - bx0)
     *scale, dx, dy = geo.about(psMat.scale(shrink), (bx0 + bx1) / 2, (by0 + by1) / 2)
     centre = (*scale, round(dx), round(dy))  # offsets in whole units, as ◉'s
-    out = {BULLSEYE: Ref((circle_name, psMat.identity()), (bullet_name, centre)),
-           CIRCLED_WHITE_BULLET: Ref((f"uni{BULLSEYE:04X}", psMat.identity())),  # drawn alike everywhere
-           CIRCLED_FISHEYE: Ref((f"uni{FISHEYE:04X}", psMat.identity())),
-           SQUARED_CIRCLE: Ref((box_name, psMat.identity()), (bullet_name, psMat.identity()))}
+    out = {BULLSEYE: geo.Ref((circle_name, psMat.identity()), (bullet_name, centre)),
+           CIRCLED_WHITE_BULLET: geo.Ref((f"uni{BULLSEYE:04X}", psMat.identity())),  # drawn alike everywhere
+           CIRCLED_FISHEYE: geo.Ref((f"uni{FISHEYE:04X}", psMat.identity())),
+           SQUARED_CIRCLE: geo.Ref((box_name, psMat.identity()), (bullet_name, psMat.identity()))}
     # ∙: the period moved onto the math axis, centred in the cell.
     px0, py0, px1, py1 = font["period"].boundingBox()
     dot = psMat.translate(round(CX - (px0 + px1) / 2), round(AXIS - (py0 + py1) / 2))
-    out[BULLET_OPERATOR] = Ref(("period", dot))
-    out[CIRCLED_BULLET] = Ref((circle_name, psMat.identity()),
+    out[BULLET_OPERATOR] = geo.Ref(("period", dot))
+    out[CIRCLED_BULLET] = geo.Ref((circle_name, psMat.identity()),
                               (f"uni{BULLET_OPERATOR:04X}", psMat.identity()))
     # ◌: the ring cut into dashes by wedges from the centre, one dash on each axis.
     rx0, ry0, rx1, ry1 = ring.boundingBox()
@@ -287,7 +269,7 @@ def rings(font):
                                                 (ax0 + ax1) / 2, (ay0 + ay1) / 2))
     small = weighted(font, SMALL_ASTERISK, small, 12)
     out[SMALL_ASTERISK] = geo.cleanup(geo.centred(small, CX, AXIS))
-    out[SQUARED_ASTERISK] = Ref((box_name, psMat.identity()), (SMALL_ASTERISK, psMat.identity()))
+    out[SQUARED_ASTERISK] = geo.Ref((box_name, psMat.identity()), (SMALL_ASTERISK, psMat.identity()))
     return out
 
 
@@ -371,34 +353,16 @@ def build(font):
     out = {}
     for family in (circle_cuts, square_cuts, rings, trigrams, stars, joined_rounds, polygons):
         out.update(family(font))
-    out[DOUBLE_EXCLAMATION] = Ref(("exclam", psMat.translate(-EXCLAMATION_OFFSET, 0)),
+    out[DOUBLE_EXCLAMATION] = geo.Ref(("exclam", psMat.translate(-EXCLAMATION_OFFSET, 0)),
                                   ("exclam", psMat.translate(EXCLAMATION_OFFSET, 0)))
     return out
 
 
-def add_glyphs(font, outlines):
-    for key, drawn in outlines.items():
-        glyph = glyph_for(font, key)
-        glyph.references = ()
-        glyph.foreground = fontforge.layer()
-        if isinstance(drawn, Ref):
-            # FontForge writes references in reverse order.
-            for name, matrix in reversed(drawn.parts):
-                glyph.addReference(name, matrix)
-        else:
-            glyph.foreground = drawn
-            glyph.correctDirection()
-        glyph.width = ADVANCE
-        glyph.autoHint()
-    font.encoding = "UnicodeBmp"
-
-
 def invalid(font):
     """{glyph name: validate() flags} of the frames and components that fail validate()."""
-    allowed = {code: OVERLAPPING_REFERENCES for code in SQUARE_QUADRANTS}
-    return {font[key].glyphname: flags for key in (*CODES, *COMPONENTS)
-            if (flags := validation_errors(font[key]) & ~allowed.get(key, 0))}
+    return invalid_glyphs(font, (*CODES, *COMPONENTS),
+                          allowed=dict.fromkeys(SQUARE_QUADRANTS, OVERLAPPING_REFERENCES))
 
 
 if __name__ == "__main__":
-    run_generator(__file__, __doc__, lambda font: add_glyphs(font, build(font)), invalid)
+    run_generator(__file__, __doc__, lambda font: geo.write_glyphs(font, build(font)), invalid)

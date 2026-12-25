@@ -24,8 +24,8 @@ from project import (
     LINE_BOTTOM,
     LINE_TOP,
     OVERLAP,
+    invalid_glyphs,
     run_generator,
-    validation_errors,
 )
 
 # The Nerd Fonts patcher replaces the whole range unless the font has every glyph in it.
@@ -394,29 +394,26 @@ def shape_key(layer):
                         for contour in layer)), (x0, y0)
 
 
-def add_glyphs(font, outlines):
-    drawn = {}  # shape -> (glyph name, its outline's lower left corner)
+def shared(font, outlines):
+    """`outlines` with each copy of an earlier one as a reference to that glyph."""
+    out, drawn = {}, {}  # drawn: shape -> (glyph name, its outline's lower left corner)
     for code, layer in outlines.items():
-        glyph = font[code] if code in font else font.createChar(code, f"uni{code:04X}")
-        glyph.references = ()
-        glyph.foreground = layer
-        glyph.correctDirection()
-        key, (x, y) = shape_key(glyph.foreground)
+        name = geo.glyph_for(font, code).glyphname  # made in turn, to keep the range's order
+        key, (x, y) = shape_key(layer)
         if key in drawn:
             base, (bx, by) = drawn[key]
-            glyph.foreground = fontforge.layer()
-            glyph.addReference(base, psMat.translate(x - bx, y - by))
+            out[code] = geo.Ref((base, psMat.translate(x - bx, y - by)))
         else:
-            drawn[key] = glyph.glyphname, (x, y)
-        glyph.width = ADVANCE
-        glyph.autoHint()
+            drawn[key] = name, (x, y)
+            out[code] = layer
+    return out
 
 
 def invalid(font):
     """{glyph name: validate() flags} of the range's glyphs that fail validate()."""
-    return {font[code].glyphname: flags for code in CODES
-            if (flags := validation_errors(font[code]))}
+    return invalid_glyphs(font, CODES)
 
 
 if __name__ == "__main__":
-    run_generator(__file__, __doc__, lambda font: add_glyphs(font, build()), invalid)
+    run_generator(__file__, __doc__,
+                  lambda font: geo.write_glyphs(font, shared(font, build())), invalid)

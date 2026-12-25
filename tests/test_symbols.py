@@ -21,8 +21,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' s
 import lig_geometry as geo
 import make_bold
 import measure
-from helpers import hyphen_stroke
-from project import ADVANCE, AXIS, BOLD_SFD, ROUNDING, SFD, SYMBOL_SIDE, WOBBLE
+from helpers import SfdTestCase, hyphen_stroke
+from project import ADVANCE, AXIS, BOLD_SFD, ROUNDING, SYMBOL_SIDE, WOBBLE
 
 SYMBOLS = ("≠≈≡∞←→↔↕↖↗↘↙⇐⇒⇔↦✓✗�✕✖✔✘❯❮➜○●◉▷▶▹▸►◀◁◂◃◄▲△▴▵▼▽▾▿◇◆☆★☐☑☒⚠ℹ⋯⋮⇡⇣⇕"
            "⎿⏺✢✳✶✻✽⏵⏸⧉∴※◯■□▪▫◦❰❱⏎↵⇥⇤↹␣⍽⌘⌥⌃⇧⌫⌦⎋↳↰↱↲↩↪⇑⇓∂∆∇∏∑√∫◊∅′″‖⟨⟩₹₺₽₩₫‣‐‑‒―₦₱₿ʼʻʺ№ℓ℮℃℉⇞⇟⇪⇦⇨⇩"
@@ -166,13 +166,7 @@ def weight_tolerance(font):
     return max(widths) - min(widths) + 2 * ROUNDING
 
 
-class CoverageTest(unittest.TestCase):
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
+class CoverageTest(SfdTestCase):
     def test_symbols_are_present(self):
         self.assertEqual([c for c in SYMBOLS if ord(c) not in self.font], [])
 
@@ -185,15 +179,14 @@ class CoverageTest(unittest.TestCase):
                 self.assertGreaterEqual(min(x0, ADVANCE - x1), SYMBOL_SIDE)
 
 
-class OperatorTest(unittest.TestCase):
-    sfd = SFD
+class OperatorTest(SfdTestCase):
     not_equal_reach, approx_gap, broken_bar_gap = NOT_EQUAL_REACH, APPROX_GAP, BROKEN_BAR_GAP
     infinity_hole, slash_height, ring_holes = INFINITY_HOLE, SLASH_HEIGHT, RING_HOLES
     section_hole = SECTION_HOLE
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.weight = weight_tolerance(cls.font)
 
     def test_less_and_greater_stand_centred_as_their_or_equal_forms(self):
@@ -319,13 +312,8 @@ class OperatorTest(unittest.TestCase):
         self.assertGreaterEqual(y1 - y0, tall)
 
 
-class ArrowTest(unittest.TestCase):
-    sfd = SFD
+class ArrowTest(SfdTestCase):
     grown = (0, 0)  # how much wider and taller than the regular's each stroke is drawn
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def box(self, code):
         return self.font[code].boundingBox()
@@ -412,13 +400,8 @@ class ArrowTest(unittest.TestCase):
                 self.assertLessEqual(s1 - s0, shaft)
 
 
-class MarkTest(unittest.TestCase):
-    sfd = SFD
+class MarkTest(SfdTestCase):
     mark_over_times, ballot_under_x = MARK_OVER_TIMES, BALLOT_UNDER_X
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_marks_are_larger_than_times(self):
         _, t0, _, t1 = self.font["multiply"].boundingBox()
@@ -443,13 +426,8 @@ class MarkTest(unittest.TestCase):
                 self.assertEqual(sum(1 for c in contours if not c.isClockwise()), 2)
 
 
-class ShapeTest(unittest.TestCase):
+class ShapeTest(SfdTestCase):
     """The white shapes are rings in the font's stroke, and the black ones fill them in."""
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def height(self, char):
         _, y0, _, y1 = self.font[ord(char)].boundingBox()
@@ -546,13 +524,8 @@ class ShapeTest(unittest.TestCase):
         self.assertGreaterEqual((x1 - x0) / (y1 - y0), 1.5)
 
 
-class HeavyMarkTest(unittest.TestCase):
+class HeavyMarkTest(SfdTestCase):
     """✔ ✘ ✖ are ✓ ✗ ✕ drawn heavier, so each pair differs only in weight."""
-    sfd = SFD
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def ink(self, char):
         return measure.ink(self.font, ord(char))
@@ -572,17 +545,12 @@ class HeavyMarkTest(unittest.TestCase):
                 self.assertGreaterEqual(ratio, floor)
 
 
-class ApartTest(unittest.TestCase):
+class ApartTest(SfdTestCase):
     """Parts of a symbol keep at least twice SYMBOL_SIDE between them, so they stay apart at
     16 px."""
-    sfd = SFD
     # Fira Code's white between « »'s chevrons, the references' narrowest, x scaled to our cell
     # (Intel One Mono 91, Maple Mono 103).
     guillemet_white = 80
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_guillemet_chevrons_stay_apart(self):
         # Closer, the two chevrons run into one shape at 11-16 px and « reads as <.
@@ -607,23 +575,11 @@ class ApartTest(unittest.TestCase):
                     self.assertGreaterEqual(measure.gap(a, b), 2 * SYMBOL_SIDE)
 
 
-class BuiltFromTest(unittest.TestCase):
+class BuiltFromTest(SfdTestCase):
     """Glyphs built from other glyphs. References follow a redrawing of their base; the
     outlines copied from one (●, ☑ ☒, ⇕) don't, so these tests hold them to it."""
-    sfd = SFD
     doubles, exclamation_dots = DOUBLES, EXCLAMATION_DOTS
     turned_outlines = ""  # the glyphs of TURNED drawn as an outline instead: none
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
-
-    def only_reference(self, char):
-        """(base glyph name, matrix) of a glyph that is one reference and nothing else."""
-        glyph = self.font[ord(char)]
-        self.assertEqual(len(glyph.foreground), 0)
-        [(name, matrix, *_)] = glyph.references
-        return name, matrix
 
     def middle(self, outline):
         x0, y0, x1, y1 = outline.boundingBox()
@@ -784,17 +740,12 @@ class BuiltFromTest(unittest.TestCase):
         self.assertGreaterEqual(measure.covered(down, bolt), 0.99)
 
 
-class LetterlikeTest(unittest.TestCase):
+class LetterlikeTest(SfdTestCase):
     """№ ℓ ℮ ℃ ℉: letters, or pieces of letters, drawn together in the cell. Their rows and
     centring are in test_consistency.py."""
-    sfd = SFD
     # How wide the counter of ℃ ℉'s ring is at least: Maple Mono's, the only reference's, 74.0
     # at our cap height.
     degree_counter = 74
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def pieces(self, char):
         return measure.pieces(self.font[ord(char)].foreground)
@@ -864,14 +815,13 @@ class LetterlikeTest(unittest.TestCase):
                                        delta=WOBBLE)
 
 
-class KeyHintTest(unittest.TestCase):
+class KeyHintTest(SfdTestCase):
     """⇦ ⇨ ⇩ are ⇧ turned (TURNED); ⇪ is ⇧ lifted over a bar; ⇞ ⇟ are ↑ ↓ with two bars."""
-    sfd = SFD
     caps_lock_white = CAPS_LOCK_WHITE
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.weight = weight_tolerance(cls.font)
 
     def test_caps_lock_is_the_up_arrow_lifted_over_a_bar(self):
@@ -934,17 +884,16 @@ CENT_REACH = 117
 BOLD_CENT_REACH = 118  # Maple Mono Bold's 118.6 (Intel One Mono Bold's 132, Fira Code Bold's 140)
 
 
-class CurrencyTest(unittest.TestCase):
+class CurrencyTest(SfdTestCase):
     """₽ ₩ ₺ ₦ ₱ are letters with bars and ₹ two bars over a small bowl; every bar is a
     piece of the hyphen's stroke, so it weighs as the hyphen's middle does. ₫ is đ over the
     em dash, both references, and ₿ is B with two ticks of |'s stroke through it."""
-    sfd = SFD
     cent_reach = CENT_REACH
     bullet_grown = False  # whether the pen grows ‣ past ▸
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         hyphen = cls.font["hyphen"].foreground
         x0, _, x1, _ = hyphen.boundingBox()
         # The stroke's thickness along the hyphen's straight middle, which the bars stretch.

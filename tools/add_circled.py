@@ -26,12 +26,11 @@ The script owns these glyphs (CODES) and their components (COMPONENTS), and redr
 place, so running it again changes nothing but ModificationTime. Run tools/add_marks.py and
 tools/add_ligatures.py after it.
 """
-import fontforge
 import psMat
 
 import lig_geometry as geo
 import measure
-from project import ADVANCE, SYMBOL_SIDE, run_generator, validation_errors
+from project import ADVANCE, SYMBOL_SIDE, invalid_glyphs, run_generator
 
 # code point -> number
 WHITE = {**{0x2460 + n - 1: n for n in range(1, 21)}, 0x24EA: 0}
@@ -58,13 +57,6 @@ DOUBLE_WIDTH = 0.76
 # Between the two figures' boxes, so their ink stands at least 33 apart: Monaspace's stand 33
 # (⑳) to 58 (⑪) apart at our cell. They then keep 32 to 36 from the ring, over Monaspace's 24.
 GAP = 33
-
-
-class Ref:
-    """A glyph made of references: [(glyph name, matrix)], in the order the SFD lists them."""
-
-    def __init__(self, *parts):
-        self.parts = parts
 
 
 def ring(font):
@@ -105,14 +97,14 @@ def circled(drawn, number):
     """The ring over the number's figures, as references; `drawn` holds the figures' outlines."""
     names = [FIGURE_NAMES[int(digit)] for digit in str(number)]
     if len(names) == 1:
-        return Ref((RING_NAME, psMat.identity()), (names[0], psMat.identity()))
+        return geo.Ref((RING_NAME, psMat.identity()), (names[0], psMat.identity()))
     boxes = [drawn[name].boundingBox() for name in names]
     span = sum((x1 - x0) * DOUBLE_WIDTH for x0, _, x1, _ in boxes) + GAP * (len(names) - 1)
     parts, x = [(RING_NAME, psMat.identity())], CX - span / 2
     for name, (x0, _, x1, _) in zip(names, boxes):
         parts.append((name, (DOUBLE_WIDTH, 0, 0, 1, round(x - x0 * DOUBLE_WIDTH), 0)))
         x += (x1 - x0) * DOUBLE_WIDTH + GAP
-    return Ref(*parts)
+    return geo.Ref(*parts)
 
 
 def filled(drawn, white):
@@ -139,40 +131,11 @@ def build(font):
     return out
 
 
-def glyph_for(font, key):
-    """The glyph at a code point, or with a name for a component, created if missing."""
-    if key in font:
-        return font[key]
-    if not isinstance(key, str):
-        return font.createChar(key, f"uni{key:04X}")
-    glyph = font.createChar(-1, key)
-    font.encoding = "UnicodeBmp"  # an unencoded glyph switches the font to a Custom encoding
-    return glyph
-
-
-def add_glyphs(font, outlines):
-    for key, drawn in outlines.items():
-        glyph = glyph_for(font, key)
-        glyph.references = ()
-        glyph.foreground = fontforge.layer()
-        if isinstance(drawn, Ref):
-            # FontForge writes references in reverse order.
-            for name, matrix in reversed(drawn.parts):
-                glyph.addReference(name, matrix)
-        else:
-            glyph.foreground = drawn
-            glyph.correctDirection()
-        glyph.width = ADVANCE
-        glyph.autoHint()
-    font.encoding = "UnicodeBmp"
-
-
 def invalid(font):
     """{glyph name: validate() flags} of the circled figures and components that fail
     validate()."""
-    return {font[key].glyphname: flags for key in (*CODES, *COMPONENTS)
-            if (flags := validation_errors(font[key]))}
+    return invalid_glyphs(font, (*CODES, *COMPONENTS))
 
 
 if __name__ == "__main__":
-    run_generator(__file__, __doc__, lambda font: add_glyphs(font, build(font)), invalid)
+    run_generator(__file__, __doc__, lambda font: geo.write_glyphs(font, build(font)), invalid)

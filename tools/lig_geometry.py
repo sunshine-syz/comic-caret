@@ -2,13 +2,16 @@
 
 The generators (tools/add_*.py, tools/make_*.py) draw with them.
 
-Each function returns a new layer (or matrix) and leaves its inputs alone; snap_edge is the
-exception and edits its argument in place. Outlines are clockwise, as in the SFD.
+Each function returns a new layer (or matrix) and leaves its inputs alone, but for snap_edge,
+which edits its argument in place, and glyph_for and write_glyphs, which write into the font.
+Outlines are clockwise, as in the SFD.
 """
 import math
 
 import fontforge
 import psMat
+
+from project import ADVANCE
 
 FAR = 3000  # beyond every outline in the font
 KAPPA = 4 * (math.sqrt(2) - 1) / 3  # control-point distance of a cubic quarter circle
@@ -309,3 +312,40 @@ def cleanup(layer):
     out.addExtrema("all")
     out.round()
     return out
+
+
+class Ref:
+    """A glyph made of references: [(glyph name, matrix)], in the order the SFD lists them."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+
+def glyph_for(font, key):
+    """The glyph at a code point, or with a name for a component, created if missing."""
+    if key in font:
+        return font[key]
+    if not isinstance(key, str):
+        return font.createChar(key, f"uni{key:04X}")
+    glyph = font.createChar(-1, key)
+    font.encoding = "UnicodeBmp"  # an unencoded glyph switches the font to a Custom encoding
+    return glyph
+
+
+def write_glyphs(font, drawn):
+    """Redraw each glyph of `drawn`, {code point (or a component's name): outline layer, or Ref
+    for a glyph made of references}, in place, creating those the font lacks."""
+    for key, shape in drawn.items():
+        glyph = glyph_for(font, key)
+        glyph.references = ()
+        glyph.foreground = fontforge.layer()
+        if isinstance(shape, Ref):
+            # FontForge writes references in reverse order.
+            for name, matrix in reversed(shape.parts):
+                glyph.addReference(name, matrix)
+        else:
+            glyph.foreground = shape
+            glyph.correctDirection()
+        glyph.width = ADVANCE
+        glyph.autoHint()
+    font.encoding = "UnicodeBmp"

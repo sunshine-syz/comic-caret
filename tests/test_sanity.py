@@ -19,8 +19,10 @@ import fontforge
 import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
 import lig_geometry as geo
 import make_italic
+from helpers import SfdTestCase
 from measure import ink
 from project import (
     ADVANCE,
@@ -30,7 +32,6 @@ from project import (
     LINE_BOTTOM,
     LINE_TOP,
     OVERLAP,
-    SFD,
     WOBBLE,
     ZERO_WIDTH,
     is_letter,
@@ -112,12 +113,10 @@ def only_marks_pass(font, glyph, past):
                    for name, matrix, *_ in glyph.references if is_letter_part(name))
 
 
-class SanityTest(unittest.TestCase):
-    sfd = SFD
-
+class SanityTest(SfdTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.glyphs = list(cls.font.glyphs())
         # Composites are positioned by the glyphs that use them, so only what a code point
         # (or a missing one, via .notdef) can show is held to the cell.

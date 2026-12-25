@@ -25,7 +25,7 @@ import lig_geometry as geo
 import make_bold
 import measure
 import sfnt
-from helpers import hyphen_stroke, require_current_build
+from helpers import SfdTestCase, hyphen_stroke, require_current_build
 from project import ADVANCE, BOLD_SFD, ROUNDING, SFD, SYMBOL_SIDE, WOBBLE, font_file
 
 CODE_PAGE_BITS = {"cp1252": 0, "cp1250": 1, "cp1254": 4, "cp1257": 7}  # of ulCodePageRange1
@@ -113,11 +113,7 @@ def middle_white(layer):
     return min(gaps)
 
 
-class CoverageTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
-
+class CoverageTest(SfdTestCase):
     def missing(self, chars):
         return {c for c in chars if ord(c) not in self.font}
 
@@ -150,9 +146,8 @@ class CoverageTest(unittest.TestCase):
                 self.assertTrue(declared >> bit & 1)
 
 
-class LookalikeTest(unittest.TestCase):
+class LookalikeTest(SfdTestCase):
     """Letters set apart from the ones they would otherwise read as."""
-    sfd = SFD
     per_mille_clearance = PER_MILLE_CLEARANCE
     # The floors the tests below take from the references, which they name.
     sharp_s_foot, sharp_s_waist, capital_sharp_s_foot, capital_sharp_s_middle = 69, 75, 68, 79
@@ -168,7 +163,7 @@ class LookalikeTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.stroke = hyphen_stroke(cls.font)
 
     def test_slash_runs_past_the_letter(self):
@@ -293,13 +288,12 @@ class LookalikeTest(unittest.TestCase):
             self.assertGreaterEqual(measure.gap(slash, ring), self.per_mille_clearance)
 
 
-class CapitalTest(unittest.TestCase):
+class CapitalTest(SfdTestCase):
     """Capitals drawn the way the references agree on."""
-    sfd = SFD
 
     @classmethod
     def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
+        super().setUpClass()
         cls.stroke = hyphen_stroke(cls.font)
 
     def test_J_bar_stays_left_of_the_stem(self):
@@ -330,12 +324,8 @@ class CapitalTest(unittest.TestCase):
                 self.assertLess(abs(centre - (left + right) / 2), (x1 - x0) / 4)
 
 
-class CompositeTest(unittest.TestCase):
+class CompositeTest(SfdTestCase):
     """Glyphs that are another glyph, or a letter and a mark, as references."""
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
-
     def test_references(self):
         for name, refs in COMPOSITES.items():
             with self.subTest(glyph=name):
@@ -360,19 +350,14 @@ def stem_of(font, base):
     return b - a
 
 
-class SmallFigureTest(unittest.TestCase):
+class SmallFigureTest(SfdTestCase):
     """The small figures, letters and signs that superscripts, subscripts, fractions, ª º ™ © ®
     are built from: the regular glyph scaled down, its strokes thickened back towards a regular
     stem."""
-    sfd = SFD
     small_stem, sign_stem, counter_floor = SMALL_STEM, SIGN_STEM, COUNTER_FLOOR
     # Three quarters up ™'s M: Maple Mono's 57.5, the narrowest reference's, 51.9 at our cap
     # height. A counter, so compared at the same letter height.
     trademark_counter = 51
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def test_stems(self):
         for base in SMALL_PROBES:
@@ -424,17 +409,12 @@ class SmallFigureTest(unittest.TestCase):
         self.assertAlmostEqual(t1 - t0, m1 - m0, delta=WOBBLE * (t1 - t0) / (b1 - b0))
 
 
-class FigureTest(unittest.TestCase):
+class FigureTest(SfdTestCase):
     """Superscripts, fractions, ordinals and the signs built from the small components."""
-    sfd = SFD
     small_stem = SMALL_STEM
     fraction_bar = SMALL_STEM  # the bar's weight normal to its lean
     fraction_clearance, ordinal_clearance = FRACTION_CLEARANCE, ORDINAL_CLEARANCE
     circle_room = 48  # around ©, the narrowest reference's
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(cls.sfd))
 
     def part(self, glyph, component):
         """The component's ink where the glyph places it."""

@@ -12,7 +12,6 @@ import sys
 import unicodedata
 import unittest
 
-import fontforge
 import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
@@ -21,6 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_shapes
 import lig_geometry as geo
 import measure
+from helpers import SfdTestCase
 from project import ADVANCE, AXIS, ROOT, ROUNDING, SFD, WOBBLE
 from sfd_files import rerun_differences
 
@@ -54,11 +54,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(rerun_differences(SFD, GENERATOR), [])
 
 
-class FrameTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
-
+class FrameTest(SfdTestCase):
     def ink(self, char):
         return measure.ink(self.font, self.font[ord(char)].glyphname)
 
@@ -168,12 +164,6 @@ class FrameTest(unittest.TestCase):
         self.assertEqual(len(bar_walls), 2)
         for (a, b), (c, d) in zip(bar_walls, box_walls):
             self.assertAlmostEqual(b - a, d - c, delta=2 * ROUNDING)  # both sides of a wall
-
-    def only_reference(self, char):
-        glyph = self.font[ord(char)]
-        self.assertEqual(len(glyph.foreground), 0)
-        [(name, matrix, *_)] = glyph.references
-        return name, matrix
 
     def references(self, char):
         glyph = self.font[ord(char)]

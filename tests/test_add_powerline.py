@@ -7,8 +7,6 @@ import pathlib
 import sys
 import unittest
 
-import fontforge
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 # the tests' shared SFD comparison and helpers
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,6 +14,7 @@ import add_powerline
 import lig_geometry as geo
 import measure
 from add_box_drawing import LIGHT
+from helpers import SfdTestCase
 from project import ADVANCE, LINE_BOTTOM, LINE_TOP, ROOT, SFD
 from sfd_files import rerun_differences
 
@@ -32,13 +31,9 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(rerun_differences(SFD, GENERATOR), [])
 
 
-class SeparatorTest(unittest.TestCase):
+class SeparatorTest(SfdTestCase):
     """A prompt paints each segment's background over whole cells and draws the separator in
     that colour, so it must reach every edge of its cell and line box, or a gap shows."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.font = fontforge.open(str(SFD))
 
     def test_thin_separators_fill_the_cell_and_the_line_box(self):
         for code in (add_powerline.RIGHT_THIN, add_powerline.LEFT_THIN):

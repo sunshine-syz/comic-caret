@@ -29,7 +29,7 @@ import psMat
 
 import lig_geometry as geo
 import measure
-from project import ADVANCE, is_letter, run_generator, validation_errors
+from project import ADVANCE, invalid_glyphs, is_letter, run_generator
 
 # Combining mark -> the spacing accent it is drawn from.
 MARKS = {0x300: "grave.accent", 0x301: "acute", 0x302: "circumflex", 0x303: "tilde",
@@ -287,8 +287,7 @@ def build(font):
 
 def invalid(font):
     """{glyph name: validate() flags} of the marks that fail validate()."""
-    return {font[code].glyphname: flags for code in MARKS
-            if (flags := validation_errors(font[code]))}
+    return invalid_glyphs(font, MARKS)
 
 
 if __name__ == "__main__":
