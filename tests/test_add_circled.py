@@ -68,6 +68,15 @@ class CircledTest(SfdTestCase):
                     close[chr(code)] = round(white, 1)
         self.assertEqual(close, {})
 
+    def test_the_information_sign_keeps_its_i_clear_of_the_ring(self):
+        # ⓘ stands beside ① in a list, so it is the same ring, round the small i.
+        glyph = self.font[add_circled.INFORMATION]
+        self.assertEqual(len(glyph.foreground), 0)
+        self.assertEqual([name for name, *_ in glyph.references],
+                         [add_circled.RING_NAME, add_circled.LETTER_NAME])
+        [letter] = self.figures(add_circled.INFORMATION)
+        self.assertGreaterEqual(measure.gap(letter, self.ring), RING_CLEARANCE)
+
     def test_two_figures_stand_apart(self):
         close = {}
         for code in add_circled.WHITE:

@@ -27,7 +27,7 @@ from project import ADVANCE, AXIS, BOLD_SFD, ROUNDING, SYMBOL_SIDE, WOBBLE
 SYMBOLS = ("≠≈≡∞←→↔↕↖↗↘↙⇐⇒⇔↦✓✗�✕✖✔✘❯❮➜○●◉▷▶▹▸►◀◁◂◃◄▲△▴▵▼▽▾▿◇◆☆★☐☑☒⚠ℹ⋯⋮⇡⇣⇕"
            "⎿⏺✢✳✶✻✽⏵⏸⧉∴※◯■□▪▫◦❰❱⏎↵⇥⇤↹␣⍽⌘⌥⌃⇧⌫⌦⎋↳↰↱↲↩↪⇑⇓∂∆∇∏∑√∫◊∅′″‖⟨⟩₹₺₽₩₫‣‐‑‒―₦₱₿ʼʻʺ№ℓ℮℃℉⇞⇟⇪⇦⇨⇩"
            "◐◑◒◓◴◵◶◷◜◝◞◟◠◡◰◱◲◳◢◣◤◥▮▯◎⊙⦾⦿◌◍⧆⧇☰☱☲☳☴☵☶☷✷✸✹✺⊶⊷☖☗▰▱∙‼"
-           "↑↓≤≥−∀∃∄•†‡…‰™€–—‘’‚“”„‹›«»◻◼◈⏹↯")
+           "↑↓≤≥−∀∃∄•†‡…‰™€–—‘’‚“”„‹›«»◻◼◈⏹↯✦↻⟳⊘⌕ⓘ✱")
 # Typed arrow -> the ligature head it is as tall as, so → beside -> reads as the same arrow.
 LIGATURE_HEADS = {"→": "greater.arrow", "⇒": "greater.darrow", "←": "less.arrow",
                   "⇐": "less.darrow"}
@@ -70,7 +70,10 @@ HEAVY_INK = 1.45
 # >, but the tall ornament JetBrains Mono, Cascadia Code and Maple Mono draw (its rows are in
 # test_consistency); like theirs, it still carries more ink than >: at least the lightest's,
 # Cascadia Code's 1.39 times (Maple Mono's 1.46, JetBrains Mono's 1.70).
-HEAVIER = {**{heavy: (light, HEAVY_INK) for heavy, light in HEAVY.items()}, "❯": (">", 1.39)}
+# ✱ is no `*` pushed out but three strokes crossed; Monaspace Bold's, the lighter of its two
+# styles', carries 1.08 times its `*`'s ink.
+HEAVIER = {**{heavy: (light, HEAVY_INK) for heavy, light in HEAVY.items()}, "❯": (">", 1.39),
+           "✱": ("*", 1.08)}
 # Black shape -> the white shape whose outer contour it is.
 BLACK = {"●": "○", "▶": "▷", "▸": "▹", "◆": "◇", "★": "☆", "■": "☐", "▪": "▫", "▮": "▯",
          "☗": "☖", "▰": "▱"}
@@ -93,6 +96,7 @@ TURNED = {"▲": ("▶", 90), "△": ("▷", 90), "▴": ("▸", 90), "▵": ("�
           "⋮": ("…", 90), "⇣": ("⇡", 180), "⇓": ("⇑", 180), "↰": ("↳", 180),
           "↱": ("↲", 180), "∇": ("∆", 180), "↙": ("↗", 180), "↘": ("↖", 180),
           "⇦": ("⇧", 90), "⇨": ("⇧", -90), "⇩": ("⇧", 180), "◤": ("◢", 180), "◥": ("◣", 180),
+          "⟳": ("↻", 180),
           "¡": ("!", 180), "¿": ("?", 180)}
 SMALLER = 0.6  # ▸ ▹ ► ▪ ▫ against ▶ ▷ ■ □: Maple Mono's are 0.48 and 0.5 of theirs
 # The white across ▹'s middle, ▫'s and ◦'s, at least the narrowest reference's: Maple Mono's
@@ -113,6 +117,9 @@ BALLOT_UNDER_X = 100
 EXCLAMATION_DOTS = 93
 # The white between ⇪'s arrow and its bar: Maple Mono's 73.2 at our cap height (Fira Code's 97.4).
 CAPS_LOCK_WHITE = 73
+# The white on each side of ⊘'s slash, across it: at least Monaspace Bold's 147, the narrowest
+# reference's (its regular weight's 150, Maple Mono's 229), at our advance.
+CIRCLED_SLASH_WHITE = 147
 WHITE_SHARE = 0.72  # how much of its black shape's ink a white shape holds at most
 
 # The bold's floors, measured from the reference bolds as the ones above were from the
@@ -438,6 +445,15 @@ class ShapeTest(SfdTestCase):
             with self.subTest(shape=white):
                 clockwise = sorted(bool(c.isClockwise()) for c in self.font[ord(white)].foreground)
                 self.assertEqual(clockwise, [False, True])  # an outline and its counter
+
+    def test_the_circled_slash_leaves_both_halves_open(self):
+        # ⊘ is ○ with a slash inside it, where ∅'s runs past the ring.
+        sign = self.font[ord("⊘")]
+        self.assertEqual(sign.boundingBox(), self.font[ord("○")].boundingBox())
+        across = geo.transformed(sign.foreground, geo.about(psMat.rotate(-math.pi / 4),
+                                                            ADVANCE / 2, AXIS))
+        ring, slash, other = measure.spans_at_x(across, ADVANCE / 2)
+        self.assertGreaterEqual(min(slash[0] - ring[1], other[0] - slash[1]), CIRCLED_SLASH_WHITE)
 
     def test_white_shapes_read_white(self):
         # A white shape whose ring holds more of its black shape's ink reads as it at 12-16

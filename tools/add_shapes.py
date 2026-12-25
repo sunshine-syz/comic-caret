@@ -1,4 +1,5 @@
-"""Draw the spinner frames into the SFD: the shapes cli-spinners' text spinners cycle through.
+"""Draw the spinner frames into the SFD, the shapes cli-spinners' text spinners cycle through,
+and the status marks of CLI tools.
 
 Usage: python3 tools/add_shapes.py [SFD]
 
@@ -13,6 +14,13 @@ frames share one centre and box and it turns without pulsing:
 - ☰ … ☷ are bars of the hyphen's stroke, ✷ ✸ ✹ ✺ stars of ✶'s size with more points,
   ⊶ ⊷ a small ○ and ● joined by a stroke, ☖ ☗ and ▰ ▱ rings of ☐'s stroke and their fills,
   and ‼ is two !.
+
+The status marks are those Claude Code, Codex, Gemini CLI, opencode and prompts print:
+
+- ✦ is a star of four tips, a little larger than ✶, and ✱ three strokes crossed.
+- ↻ is a ring open at the top that ends in an arrow's head, and ⟳ is it turned 180°, as
+  Monaspace draws both.
+- ⊘ is ○ with a slash inside it, and ⌕ a lens with its handle at the lower left.
 
 The script owns these glyphs (CODES) and the components it builds them from (COMPONENTS:
 asterisk.small and the square.* quarters), and redraws them in place, so running it again
@@ -80,6 +88,19 @@ SIX_STAR = 0x2736
 STARS = {0x2737: (8, 0.60), 0x2738: (8, 0.74), 0x2739: (12, 0.72)}  # (points, inner radius over the outer)
 ASTERISK_STAR, SPOKES, SPOKE = 0x273A, 8, 50  # ✺: sixteen points as eight spokes
 TIP = 20  # the stars' tips are rounded as ✶'s are, by pushing a smaller polygon out this far
+SPARKLE, SPARKLE_RADIUS, SPARKLE_WAIST = 0x2726, 262, 92  # ✦: its sides bend in to (92, 92)
+SPARKLE_TIP = 16
+HEAVY_ASTERISK, ASTERISK_ARM, ASTERISK_STROKE = 0x2731, 200, 108  # ✱: to the round ends' centres
+RELOAD, RELOAD_TURNED = 0x21BB, 0x27F3
+RELOAD_RADIUS, RELOAD_STROKE = 214, 84  # to the stroke's middle; the stroke is the arrows'
+RELOAD_START, RELOAD_END = 55, 118  # degrees; the ring runs clockwise from one to the other
+# ↻'s head is a corner whose sides run left and down from its tip, which stands this far right
+# of the ring's end and above it: the white between the head and the ring stays open.
+RELOAD_HEAD, RELOAD_TIP = 142, (34, 14)
+CIRCLED_SLASH = 0x2298
+SLASH_STROKE = 78  # the hyphen's; ○'s own 97 left 143 of white on each side, under Monaspace's 147
+FIND, LENS_RADIUS, LENS_STROKE, HANDLE_STROKE = 0x2315, 168, 80, 92
+FIND_INSET = 34  # ⌕'s sides from the cell's
 ORIGINAL_OF, IMAGE_OF = 0x22B6, 0x22B7
 # ⊶ ⊷'s ○ and ● across. Their centres stand on the cell's quarters, 300 apart, so the pair
 # spans ☐'s width, as the stars do.
@@ -99,7 +120,8 @@ CODES = (*HALVES, *CIRCLE_QUADRANTS, *ARCS, *SQUARE_QUADRANTS,
          BULLSEYE, CIRCLED_BULLET, CIRCLED_WHITE_BULLET, CIRCLED_FISHEYE, BULLET_OPERATOR,
          DOTTED, FILLED, SQUARED_ASTERISK, SQUARED_CIRCLE, *TRIGRAMS, *STARS, ASTERISK_STAR,
          ORIGINAL_OF, IMAGE_OF, SHOGI_WHITE, SHOGI_BLACK, BLACK_PARALLELOGRAM,
-         WHITE_PARALLELOGRAM, DOUBLE_EXCLAMATION)
+         WHITE_PARALLELOGRAM, DOUBLE_EXCLAMATION, SPARKLE, HEAVY_ASTERISK, RELOAD,
+         RELOAD_TURNED, CIRCLED_SLASH, FIND)
 
 
 def weighted(font, key, layer, delta):
@@ -344,8 +366,66 @@ def polygons(font):
     return out
 
 
+def crossed_marks():
+    """✦, its corners pushed out by SPARKLE_TIP so its tips round off, and ✱, one stroke
+    upright."""
+    reach, waist = SPARKLE_RADIUS - SPARKLE_TIP, SPARKLE_WAIST
+    corners = [(0, reach), (waist, waist), (reach, 0), (waist, -waist),
+               (0, -reach), (-waist, -waist), (-reach, 0), (-waist, waist)]
+    star = geo.polygon([(CX + x, AXIS + y) for x, y in corners])
+    edge = geo.clockwise(star.stroke("circular", 2 * SPARKLE_TIP, "round", "round"))
+    arms = [(ASTERISK_ARM * math.cos(a), ASTERISK_ARM * math.sin(a))
+            for a in (90 * DEG, 30 * DEG, 150 * DEG)]
+    strokes = [geo.line((CX - x, AXIS - y), (CX + x, AXIS + y), ASTERISK_STROKE) for x, y in arms]
+    return {SPARKLE: geo.cleanup(geo.union(star, edge)),
+            HEAVY_ASTERISK: geo.cleanup(geo.union(*strokes))}
+
+
+def reload_arrows():
+    """↻, and ⟳ as it turned 180°."""
+    steps = 6  # cubics along the ring
+    step = (RELOAD_END - 360 - RELOAD_START) * DEG / steps
+    handle = 4 / 3 * math.tan(step / 4) * RELOAD_RADIUS
+
+    def at(angle, along=0):
+        """The point of the ring at `angle`, moved `along` the way it turns."""
+        return (RELOAD_RADIUS * math.cos(angle) - along * math.sin(angle),
+                RELOAD_RADIUS * math.sin(angle) + along * math.cos(angle))
+
+    ring = fontforge.contour()
+    ring.moveTo(*at(RELOAD_START * DEG))
+    for k in range(steps):
+        a, b = RELOAD_START * DEG + k * step, RELOAD_START * DEG + (k + 1) * step
+        ring.cubicTo(at(a, handle), at(b, -handle), at(b))
+    x, y = (end + offset for end, offset in zip(at(RELOAD_END * DEG), RELOAD_TIP))
+    head = fontforge.contour()
+    head.moveTo(x - RELOAD_HEAD, y)
+    head.lineTo(x, y)
+    head.lineTo(x, y - RELOAD_HEAD)
+    arrow = geo.union(geo.stroked(ring, RELOAD_STROKE), geo.stroked(head, RELOAD_STROKE))
+    return {RELOAD: geo.cleanup(geo.centred(arrow, CX, AXIS)),
+            RELOAD_TURNED: geo.Ref((f"uni{RELOAD:04X}", geo.turned(CX, AXIS)))}
+
+
+def ringed_marks(font):
+    """⊘ and ⌕."""
+    ring = measure.ink(font, f"uni{CIRCLE:04X}")
+    (_, inner), *_ = measure.spans_at_y(ring, AXIS)
+    reach = (CX - inner) * math.sqrt(0.5) + SLASH_STROKE / 4  # the slash ends in the ring
+    slash = geo.line((CX - reach, AXIS - reach), (CX + reach, AXIS + reach), SLASH_STROKE)
+    # ⌕: the lens in the cell's upper right corner, the handle in the lower left one.
+    far = CX - FIND_INSET
+    centre = far - LENS_RADIUS - LENS_STROKE / 2
+    lens = geo.circle(centre, centre, LENS_RADIUS + LENS_STROKE / 2)
+    lens += geo.holes(geo.circle(centre, centre, LENS_RADIUS - LENS_STROKE / 2))
+    start, end = centre - LENS_RADIUS * math.sqrt(0.5), HANDLE_STROKE / 2 - far
+    find = geo.union(lens, geo.line((start, start), (end, end), HANDLE_STROKE))
+    return {CIRCLED_SLASH: geo.cleanup(geo.union(ring, slash)),
+            FIND: geo.cleanup(geo.centred(find, CX, AXIS))}
+
+
 def build(font):
-    """Every frame: code point (or a component's name) -> outline layer, or Ref for a glyph
+    """Every frame and mark: code point (or a component's name) -> outline layer, or Ref for a glyph
     made of references."""
     # Every cut is at AXIS, so ○ must be centred there, or the halves come out uneven.
     _, y0, _, y1 = font[CIRCLE].boundingBox()
@@ -353,6 +433,7 @@ def build(font):
     out = {}
     for family in (circle_cuts, square_cuts, rings, trigrams, stars, joined_rounds, polygons):
         out.update(family(font))
+    out.update(crossed_marks() | reload_arrows() | ringed_marks(font))
     out[DOUBLE_EXCLAMATION] = geo.Ref(("exclam", psMat.translate(-EXCLAMATION_OFFSET, 0)),
                                   ("exclam", psMat.translate(EXCLAMATION_OFFSET, 0)))
     return out

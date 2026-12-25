@@ -100,9 +100,9 @@ SHARED, BOLDER = "shared", "bolder"
 
 # Box Drawing, Block Elements and Geometric Shapes; Braille; the Powerline symbols.
 SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF900))
-# Outside them: the spinner frames but ‼, which is two ! and grows with them, as the italic
-# slants it; the other frames of a spinner, so none grows and the spinner doesn't pulse: Claude
-# Code's ✢ ✳ ✶ ✻ ✽, ✶ being also the star spinner's first frame, which add_shapes.py draws
+# Outside them: the spinner frames and status marks add_shapes.py draws, but ‼, which is two !
+# and grows with them, as the italic slants it, and ✱, a heavy mark (HEAVY); the other frames
+# of a spinner, so none grows and the spinner doesn't pulse: Claude Code's ✢ ✳ ✶ ✻ ✽, ✶ being also the star spinner's first frame, which add_shapes.py draws
 # ✷ ✸ ✹ ✺ from; the media controls ⏵ ⏸ ⏹ ⏺, which status lines show side by side at one height;
 # and ☐, which □ and ■ are (tests/test_symbols.py), and ☑ ☒, ☐ marked, so the three boxes stay
 # alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s 503,
@@ -110,19 +110,20 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
 # white ! closed to a stem of 46 and a dot of 44; and the circled figures ① … ⑳ ⓪, a ring that
 # fills its cell around figures with little room to grow: the pairs of ⑩ … ⑳ keep 32 from it;
-# and the black ❶ … ⓴ ⓿, which are those filled.
-SHARED_CHARS = ((frozenset(map(chr, CODES)) - {"‼"}) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
+# and the black ❶ … ⓴ ⓿, which are those filled, and ⓘ, the same ring round an i.
+SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
                 | frozenset(map(chr, CIRCLED)))
 
 # The heavy marks, each drawn as its light glyph pushed out (docs/design-notes.md), and that
-# glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, and ➜ for →. Each grows by the pen scaled by how
-# much more ink the regular gives it than its light glyph, so it stays as much heavier
+# glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, ➜ for →, and ✱, drawn on its own, for *. Each
+# grows by the pen scaled by how much more ink the regular gives it than its light glyph, so it
+# stays as much heavier
 # (tests/test_symbols.py); the full pen would grow the light glyph more for its ink and close
 # the difference. The reference bolds keep their heavy marks as their regulars draw them, and
 # so lighter against their bold light marks; ours read heavier in every weight.
 HEAVY = {"uni2714": "uni2713", "uni2718": "uni2717", "uni2716": "uni2715",
          "uni276F": "greater", "uni276E": "less", "uni2771": "greater", "uni2770": "less",
-         "uni279C": "arrowright"}
+         "uni279C": "arrowright", "uni2731": "asterisk"}
 
 # Besides the .small glyphs, the parts the regular draws as light as the small figures and
 # letters beside them (tests/test_latin.py): the fraction bar, the ordinals' bar and the ring

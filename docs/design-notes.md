@@ -53,6 +53,18 @@ them. The exceptions:
   ring, and the bold keeps them as drawn: the pairs keep only 32 from the ring. The black
   ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same figures
   cut out where they stand, as Monaspace's ❶ carries its ①'s figure.
+- The status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ stand on the math axis, with ○ ✶ →; the user picked them on
+  proof (2026-12-25). Monaspace is the one reference with most of them; none has ⌕ or ⓘ.
+  - ✦ has straight sides that bend in at the waist, as full as Monaspace's: with curved
+    sides its points thinned out at 14 px.
+  - ↻ ends in an open corner, as Monaspace's does and as → has an open head, not in a filled
+    triangle. ⟳ is it turned 180°, as Monaspace's is.
+  - ⊘ is ○ with a slash of the hyphen's 78 inside it. A slash of ○'s own 97 left 143 of white
+    on each side, under Monaspace Bold's 147; 78 leaves 151. ∅'s slash runs past its ring.
+  - ⌕ has its handle at the lower left, as Unicode's chart, Menlo and Apple Symbols draw it.
+  - ⓘ is ①'s ring over the small i at 0.95. ⊙'s heavier ring filled in round it at 14 px.
+  - ✱ is three crossed strokes with one upright, where `*` lies on its side, so the two read
+    apart by more than weight. It carries 1.28 times the ink of `*`.
 - ↯ is a bolt in ↓'s stroke that runs into ↓'s own shaft and head, so it stands and weighs as
   the arrows beside it do. No reference has it.
 - The keyboard symbols ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⏎ take the same 0.79 stroke, for their detail, so key
@@ -946,8 +958,8 @@ are in `build/cache/reference/bold/`.
   - The signs ⚠ ℹ � are black shapes with a white mark, as Maple Mono Bold keeps its ⚠. The
     pen grew the black into the mark: ⚠'s white `!` closed to a stem of 46 and a dot of 44.
   - These glyphs and .notdef are copied unchanged, then hinted again under the bold's zones.
-- **Heavy marks** ✔ ✘ ✖ ❯ ❮ ❰ ❱ ➜ grow by the pen scaled by how much heavier the regular
-  draws them than ✓ ✗ ✕ > < →. So they stay as much heavier. The full pen would grow the light
+- **Heavy marks** ✔ ✘ ✖ ❯ ❮ ❰ ❱ ➜ ✱ grow by the pen scaled by how much heavier the regular
+  draws them than ✓ ✗ ✕ > < → `*`. So they stay as much heavier. The full pen would grow the light
   glyphs more for their ink and close the difference. This departs from the reference bolds,
   which keep their heavy marks as their regulars draw them, lighter than their bold light
   marks. Ours read heavier in every weight.

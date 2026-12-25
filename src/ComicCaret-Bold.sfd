@@ -21,7 +21,7 @@ OS2Version: 4
 OS2_WeightWidthSlopeOnly: 0
 OS2_UseTypoMetrics: 1
 CreationTime: 1608751085
-ModificationTime: 1798221966
+ModificationTime: 1798222447
 PfmFamily: 49
 TTFWeight: 700
 TTFWidth: 5
@@ -2390,7 +2390,7 @@ BlueShift 2 10
 EndPrivate
 TeXData: 1 0 0 576716 288358 192238 488639 1048576 192238 783286 444596 497025 792723 393216 433062 380633 303038 157286 324010 404750 52429 2506097 1059062 262144
 AnchorClass2: "top" "marks_base subtable" "bottom" "marks_base subtable" "top_mkmk" "marks_stack_top subtable" "bottom_mkmk" "marks_stack_bottom subtable"
-BeginChars: 65663 1318
+BeginChars: 65664 1326
 
 StartChar: .notdef
 Encoding: 65536 -1 0
@@ -27885,7 +27885,7 @@ AnchorPoint: "bottom" 300 0 basechar 0
 AnchorPoint: "top" 300 529 basechar 0
 LayerCount: 2
 Fore
-Refer: 1239 -1 N 1 0 0 1 0 0 2
+Refer: 1247 -1 N 1 0 0 1 0 0 2
 EndChar
 
 StartChar: uni21B3
@@ -39992,8 +39992,283 @@ SplineSet
 EndSplineSet
 EndChar
 
+StartChar: uni2726
+Encoding: 10022 10022 1237
+Width: 600
+Flags: W
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 581 basechar 0
+LayerCount: 2
+Fore
+SplineSet
+286 523 m 2
+ 289 528 294 531 300 531 c 0
+ 306 531 311 528 314 523 c 2
+ 404 373 l 1
+ 554 283 l 2
+ 559 280 562 275 562 269 c 0
+ 562 263 559 258 554 255 c 2
+ 404 165 l 1
+ 314 15 l 2
+ 311 10 306 7 300 7 c 0
+ 294 7 289 10 286 15 c 2
+ 196 165 l 1
+ 44 256 44 256 43 258 c 0
+ 40 261 38 265 38 269 c 0
+ 38 271 38 278 46 283 c 2
+ 196 373 l 1
+ 286 523 l 2
+EndSplineSet
+EndChar
+
+StartChar: uni2731
+Encoding: 10033 10033 1238
+Width: 600
+Flags: W
+HStem: 106 115<67.8237 118.237 481.763 532.176> 317 115<67.8237 118.237 481.763 532.176>
+VStem: 223 154<23.6949 145 393 514.305>
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 573 basechar 0
+LayerCount: 2
+Fore
+SplineSet
+473 432 m 0
+ 525 432 550 400 550 369 c 0
+ 550 348 539 329 520 317 c 0
+ 519 317 519 317 436 269 c 1
+ 519 221 519 221 520 221 c 0
+ 539 209 550 190 550 169 c 0
+ 550 138 525 106 473 106 c 0
+ 465 106 444 107 427 117 c 2
+ 377 145 l 1
+ 377 69 l 2
+ 377 38 352 6 300 6 c 0
+ 248 6 223 38 223 69 c 2
+ 223 145 l 1
+ 173 116 173 116 172 116 c 0
+ 163 112 147 106 127 106 c 0
+ 75 106 50 138 50 169 c 0
+ 50 190 61 209 80 221 c 0
+ 81 221 81 221 164 269 c 1
+ 81 317 81 317 80 317 c 0
+ 61 329 50 348 50 369 c 0
+ 50 400 75 432 127 432 c 1
+ 127 432 154 432 173 421 c 2
+ 223 393 l 1
+ 223 469 l 2
+ 223 500 248 532 300 532 c 0
+ 352 532 377 500 377 469 c 2
+ 377 393 l 1
+ 427 422 427 422 428 422 c 0
+ 437 426 451 432 473 432 c 0
+EndSplineSet
+EndChar
+
+StartChar: uni21BB
+Encoding: 8635 8635 1239
+Width: 600
+Flags: W
+HStem: 19 84<218.027 381.973> 293 226<197.39 270.393> 435 84<55.39 101> 472 20G<411.5 427.5>
+VStem: 44 84<192.833 357.198> 192 84<298.607 408> 472 84<192.833 357.96>
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 569 basechar 0
+LayerCount: 2
+Fore
+SplineSet
+234 519 m 2xce
+ 257 519 276 500 276 478 c 2
+ 276 335 l 2
+ 276 312 257 293 234 293 c 0xce
+ 210 293 192 312 192 335 c 2
+ 192 408 l 1
+ 162 384 141 350 132 312 c 0
+ 129 299 128 287 128 275 c 0
+ 128 180 205 103 300 103 c 0
+ 395 103 472 180 472 275 c 0
+ 472 330 445 383 399 415 c 0
+ 399 416 381 426 381 450 c 0
+ 381 473 400 492 423 492 c 0x9e
+ 432 492 440 489 447 484 c 0
+ 515 436 556 358 556 275 c 0
+ 556 133 441 19 300 19 c 0
+ 159 19 44 133 44 275 c 0
+ 44 293 46 312 50 330 c 0
+ 59 369 76 405 101 435 c 1
+ 92 435 l 2
+ 68 435 50 454 50 477 c 0
+ 50 501 68 519 92 519 c 2xae
+ 234 519 l 2xce
+EndSplineSet
+EndChar
+
+StartChar: uni27F3
+Encoding: 10227 10227 1240
+Width: 600
+Flags: W
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 569 basechar 0
+LayerCount: 2
+Fore
+Refer: 1239 8635 N -1 1.22465e-16 -1.22465e-16 -1 600 538 2
+EndChar
+
+StartChar: uni2298
+Encoding: 8856 8856 1241
+Width: 600
+Flags: W
+HStem: -5 79<207.91 397.631> 470 73<207.599 397.412>
+VStem: 26 96<166.033 350.25> 479 95<170.112 373.967>
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 593 basechar 0
+LayerCount: 2
+Fore
+SplineSet
+141 165 m 1
+ 414 438 l 1
+ 386 459 348 470 284 470 c 0
+ 238 470 202 453 175 418 c 0
+ 148 382 129 307 122 249 c 0
+ 122 245 122 242 122 238 c 0
+ 125 211 131 187 141 165 c 1
+266 -5 m 0
+ 230 -4 197 3 167 17 c 0
+ 138 31 114 51 93 74 c 0
+ 72 97 56 123 44 154 c 0
+ 33 182 27 209 26 240 c 0
+ 26 242 26 245 26 247 c 0
+ 26 312 33 348 45 380 c 0
+ 59 413 76 441 99 465 c 0
+ 123 489 152 509 185 523 c 0
+ 218 537 255 543 327 543 c 0
+ 359 543 390 538 421 528 c 0
+ 451 518 477 502 500 479 c 0
+ 523 457 543 428 557 391 c 0
+ 567 363 573 329 574 290 c 0
+ 574 252 574 242 573 232 c 0
+ 564 158 538 99 496 57 c 0
+ 453 15 389 -5 271 -5 c 0
+ 270 -5 267 -5 266 -5 c 0
+318 74 m 0
+ 320 74 323 74 325 74 c 0
+ 369 74 403 90 428 122 c 0
+ 455 155 473 198 479 248 c 0
+ 479 255 479 290 479 297 c 0
+ 476 328 470 353 461 375 c 1
+ 190 104 l 1
+ 222 86 271 76 318 74 c 0
+EndSplineSet
+EndChar
+
+StartChar: uni2315
+Encoding: 8981 8981 1242
+Width: 600
+Flags: W
+HStem: 119 80<288.391 429.634> 455 80<286.366 429.634>
+VStem: 150 80<257.391 398.634> 486 80<255.366 398.634>
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 585 basechar 0
+LayerCount: 2
+Fore
+SplineSet
+358 535 m 0
+ 473 535 566 442 566 327 c 0
+ 566 212 473 119 358 119 c 0
+ 317 119 279 131 247 151 c 1
+ 113 16 l 2
+ 104 8 93 3 80 3 c 0
+ 55 3 34 24 34 49 c 0
+ 34 62 39 73 47 82 c 2
+ 182 216 l 1
+ 162 248 150 286 150 327 c 0
+ 150 442 243 535 358 535 c 0
+358 455 m 0
+ 287 455 230 398 230 327 c 0
+ 230 299 239 273 255 252 c 1
+ 268 247 278 237 283 224 c 1
+ 304 208 330 199 358 199 c 0
+ 429 199 486 256 486 327 c 0
+ 486 398 429 455 358 455 c 0
+EndSplineSet
+EndChar
+
+StartChar: uni24D8
+Encoding: 9432 9432 1243
+Width: 600
+Flags: W
+HStem: 49 46<178.255 419.737> 171 47<200.049 280 332 399.296> 338 46<215.042 280> 420 77<272.423 327.572> 573 46<190.289 426.512>
+VStem: 15 46<220.428 441.18> 259 80<425.612 485.624> 278 51<218 339> 539 46<219.822 456.317>
+AnchorPoint: "bottom" 300 0 basechar 0
+AnchorPoint: "top" 300 669 basechar 0
+LayerCount: 2
+Fore
+Refer: 1184 -1 N 1 0 0 1 0 0 2
+Refer: 1244 -1 N 1 0 0 1 0 0 2
+EndChar
+
+StartChar: i.circled
+Encoding: 65582 -1 1244
+Width: 600
+VWidth: 0
+Flags: W
+HStem: 171 47<200.049 280 332 399.296> 338 46<215.042 280> 420 77<272.423 327.572>
+VStem: 259 80<425.612 485.624> 278 51<218 339>
+LayerCount: 2
+Fore
+SplineSet
+376 218 m 2xe8
+ 399 218 400 198 400 196 c 2
+ 400 195 l 1
+ 397 185 396 184 394 181 c 0
+ 389 174 383 172 375 172 c 2
+ 348 172 l 2
+ 335 172 320 171 306 171 c 2
+ 305 171 l 2
+ 290 171 274 171 259 171 c 2xf0
+ 224 171 l 2
+ 217 171 200 172 200 192 c 2
+ 200 195 l 2
+ 200 204 205 210 206 211 c 0
+ 210 216 216 218 225 218 c 2
+ 280 218 l 1
+ 280 227 l 2
+ 280 233 279 236 278 242 c 1
+ 278 295 l 1
+ 279 295 l 1
+ 279 309 280 324 280 339 c 1
+ 278 339 276 340 274 340 c 2
+ 266 340 l 1
+ 261 339 255 338 250 338 c 2
+ 250 338 249 338 248 338 c 2
+ 238 338 l 2
+ 227 338 215 345 215 361 c 0
+ 215 364 216 384 237 384 c 0
+ 245 385 254 386 267 386 c 0
+ 274 387 282 388 290 388 c 1
+ 290 388 291 388 291 387 c 1
+ 305 387 l 2
+ 311 387 315 385 318 383 c 0
+ 324 382 326 377 328 375 c 0
+ 330 371 331 366 331 362 c 0
+ 331 361 333 360 333 357 c 0
+ 331 344 329 322 329 296 c 2
+ 329 284 l 1
+ 330 264 331 243 332 218 c 1
+ 376 218 l 2xe8
+299 497 m 1
+ 301 497 l 2
+ 302 497 319 496 328 486 c 0
+ 335 478 339 470 339 459 c 0
+ 339 440 324 423 300 421 c 0
+ 297 420 297 420 295 420 c 0
+ 285 420 276 425 270 432 c 0
+ 262 439 259 449 259 459 c 0
+ 259 469 264 478 272 486 c 0
+ 281 495 291 496 299 497 c 1
+EndSplineSet
+EndChar
+
 StartChar: LIG
-Encoding: 65582 -1 1237
+Encoding: 65583 -1 1245
 Width: 600
 VWidth: 0
 Flags: W
@@ -40001,7 +40276,7 @@ LayerCount: 2
 EndChar
 
 StartChar: hyphen.sta
-Encoding: 65583 -1 1238
+Encoding: 65584 -1 1246
 Width: 600
 VWidth: 0
 Flags: W
@@ -40024,7 +40299,7 @@ Substitution2: "lig_plain subtable" hyphen
 EndChar
 
 StartChar: hyphen.mid
-Encoding: 65584 -1 1239
+Encoding: 65585 -1 1247
 Width: 600
 VWidth: 0
 Flags: W
@@ -40041,7 +40316,7 @@ EndSplineSet
 EndChar
 
 StartChar: hyphen.end
-Encoding: 65585 -1 1240
+Encoding: 65586 -1 1248
 Width: 600
 VWidth: 0
 Flags: W
@@ -40062,7 +40337,7 @@ Substitution2: "lig_plain subtable" hyphen
 EndChar
 
 StartChar: equal.sta
-Encoding: 65586 -1 1241
+Encoding: 65587 -1 1249
 Width: 600
 VWidth: 0
 Flags: W
@@ -40094,7 +40369,7 @@ EndSplineSet
 EndChar
 
 StartChar: equal.mid
-Encoding: 65587 -1 1242
+Encoding: 65588 -1 1250
 Width: 600
 VWidth: 0
 Flags: W
@@ -40116,7 +40391,7 @@ EndSplineSet
 EndChar
 
 StartChar: equal.end
-Encoding: 65588 -1 1243
+Encoding: 65589 -1 1251
 Width: 600
 VWidth: 0
 Flags: W
@@ -40146,7 +40421,7 @@ EndSplineSet
 EndChar
 
 StartChar: underscore.sta
-Encoding: 65589 -1 1244
+Encoding: 65590 -1 1252
 Width: 600
 VWidth: 0
 Flags: W
@@ -40170,7 +40445,7 @@ Substitution2: "lig_plain subtable" underscore
 EndChar
 
 StartChar: underscore.mid
-Encoding: 65590 -1 1245
+Encoding: 65591 -1 1253
 Width: 600
 VWidth: 0
 Flags: W
@@ -40187,7 +40462,7 @@ EndSplineSet
 EndChar
 
 StartChar: underscore.end
-Encoding: 65591 -1 1246
+Encoding: 65592 -1 1254
 Width: 600
 VWidth: 0
 Flags: W
@@ -40210,7 +40485,7 @@ Substitution2: "lig_plain subtable" underscore
 EndChar
 
 StartChar: numbersign.sta
-Encoding: 65592 -1 1247
+Encoding: 65593 -1 1255
 Width: 600
 VWidth: 0
 Flags: W
@@ -40283,7 +40558,7 @@ EndSplineSet
 EndChar
 
 StartChar: numbersign.mid
-Encoding: 65593 -1 1248
+Encoding: 65594 -1 1256
 Width: 600
 VWidth: 0
 Flags: W
@@ -40348,7 +40623,7 @@ EndSplineSet
 EndChar
 
 StartChar: numbersign.end
-Encoding: 65594 -1 1249
+Encoding: 65595 -1 1257
 Width: 600
 VWidth: 0
 Flags: W
@@ -40418,7 +40693,7 @@ EndSplineSet
 EndChar
 
 StartChar: asciitilde.sta
-Encoding: 65595 -1 1250
+Encoding: 65596 -1 1258
 Width: 600
 VWidth: 0
 Flags: W
@@ -40460,7 +40735,7 @@ EndSplineSet
 EndChar
 
 StartChar: asciitilde.mid
-Encoding: 65596 -1 1251
+Encoding: 65597 -1 1259
 Width: 600
 VWidth: 0
 Flags: W
@@ -40503,7 +40778,7 @@ EndSplineSet
 EndChar
 
 StartChar: asciitilde.end
-Encoding: 65597 -1 1252
+Encoding: 65598 -1 1260
 Width: 600
 VWidth: 0
 Flags: W
@@ -40550,7 +40825,7 @@ EndSplineSet
 EndChar
 
 StartChar: asciitilde.mid.low
-Encoding: 65598 -1 1253
+Encoding: 65599 -1 1261
 Width: 600
 VWidth: 0
 Flags: W
@@ -40593,7 +40868,7 @@ EndSplineSet
 EndChar
 
 StartChar: asciitilde.end.low
-Encoding: 65599 -1 1254
+Encoding: 65600 -1 1262
 Width: 600
 VWidth: 0
 Flags: W
@@ -40638,7 +40913,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.arrow
-Encoding: 65600 -1 1255
+Encoding: 65601 -1 1263
 Width: 600
 VWidth: 0
 Flags: W
@@ -40688,7 +40963,7 @@ EndSplineSet
 EndChar
 
 StartChar: greater.arrow
-Encoding: 65601 -1 1256
+Encoding: 65602 -1 1264
 Width: 600
 VWidth: 0
 Flags: W
@@ -40732,7 +41007,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.darrow
-Encoding: 65602 -1 1257
+Encoding: 65603 -1 1265
 Width: 600
 VWidth: 0
 Flags: W
@@ -40785,7 +41060,7 @@ EndSplineSet
 EndChar
 
 StartChar: greater.darrow
-Encoding: 65603 -1 1258
+Encoding: 65604 -1 1266
 Width: 600
 VWidth: 0
 Flags: W
@@ -40832,7 +41107,7 @@ EndSplineSet
 EndChar
 
 StartChar: exclam_equal.liga
-Encoding: 65604 -1 1259
+Encoding: 65605 -1 1267
 Width: 600
 VWidth: 0
 Flags: W
@@ -40903,7 +41178,7 @@ EndSplineSet
 EndChar
 
 StartChar: exclam_equal_equal.liga
-Encoding: 65605 -1 1260
+Encoding: 65606 -1 1268
 Width: 600
 VWidth: 0
 Flags: W
@@ -41002,7 +41277,7 @@ EndSplineSet
 EndChar
 
 StartChar: equal_equal_equal.liga
-Encoding: 65606 -1 1261
+Encoding: 65607 -1 1269
 Width: 600
 VWidth: 0
 Flags: W
@@ -41069,7 +41344,7 @@ EndSplineSet
 EndChar
 
 StartChar: colon.eq
-Encoding: 65607 -1 1262
+Encoding: 65608 -1 1270
 Width: 600
 VWidth: 0
 Flags: W
@@ -41081,7 +41356,7 @@ Refer: 27 58 N 1 0 0 1 0 36 2
 EndChar
 
 StartChar: greater_equal.liga
-Encoding: 65608 -1 1263
+Encoding: 65609 -1 1271
 Width: 600
 VWidth: 0
 Flags: W
@@ -41150,7 +41425,7 @@ EndSplineSet
 EndChar
 
 StartChar: less_equal.liga
-Encoding: 65609 -1 1264
+Encoding: 65610 -1 1272
 Width: 600
 VWidth: 0
 Flags: W
@@ -41221,7 +41496,7 @@ EndSplineSet
 EndChar
 
 StartChar: bar_greater.liga
-Encoding: 65610 -1 1265
+Encoding: 65611 -1 1273
 Width: 600
 VWidth: 0
 Flags: W
@@ -41278,7 +41553,7 @@ EndSplineSet
 EndChar
 
 StartChar: less_bar.liga
-Encoding: 65611 -1 1266
+Encoding: 65612 -1 1274
 Width: 600
 VWidth: 0
 Flags: W
@@ -41330,7 +41605,7 @@ EndSplineSet
 EndChar
 
 StartChar: colon.tight_r
-Encoding: 65612 -1 1267
+Encoding: 65613 -1 1275
 Width: 600
 VWidth: 0
 Flags: W
@@ -41342,7 +41617,7 @@ Refer: 27 58 N 1 0 0 1 99 0 2
 EndChar
 
 StartChar: period.tight_r
-Encoding: 65613 -1 1268
+Encoding: 65614 -1 1276
 Width: 600
 VWidth: 0
 Flags: W
@@ -41354,7 +41629,7 @@ Refer: 15 46 N 1 0 0 1 99 0 2
 EndChar
 
 StartChar: ampersand.tight_r
-Encoding: 65614 -1 1269
+Encoding: 65615 -1 1277
 Width: 600
 VWidth: 0
 Flags: W
@@ -41366,7 +41641,7 @@ Refer: 7 38 N 1 0 0 1 8 0 2
 EndChar
 
 StartChar: plus.tight_r
-Encoding: 65615 -1 1270
+Encoding: 65616 -1 1278
 Width: 600
 VWidth: 0
 Flags: W
@@ -41378,7 +41653,7 @@ Refer: 12 43 N 1 0 0 1 56 0 2
 EndChar
 
 StartChar: slash.tight_r
-Encoding: 65616 -1 1271
+Encoding: 65617 -1 1279
 Width: 600
 VWidth: 0
 Flags: W
@@ -41388,7 +41663,7 @@ Refer: 16 47 N 1 0 0 1 72 0 2
 EndChar
 
 StartChar: asterisk.tight_r
-Encoding: 65617 -1 1272
+Encoding: 65618 -1 1280
 Width: 600
 VWidth: 0
 Flags: W
@@ -41400,7 +41675,7 @@ Refer: 11 42 N 1 0 0 1 52 0 2
 EndChar
 
 StartChar: less.tight_r
-Encoding: 65618 -1 1273
+Encoding: 65619 -1 1281
 Width: 600
 VWidth: 0
 Flags: W
@@ -41410,7 +41685,7 @@ Refer: 29 60 N 1 0 0 1 15 0 2
 EndChar
 
 StartChar: greater.tight_r
-Encoding: 65619 -1 1274
+Encoding: 65620 -1 1282
 Width: 600
 VWidth: 0
 Flags: W
@@ -41420,7 +41695,7 @@ Refer: 31 62 N 1 0 0 1 15 0 2
 EndChar
 
 StartChar: question.tight_r
-Encoding: 65620 -1 1275
+Encoding: 65621 -1 1283
 Width: 600
 VWidth: 0
 Flags: W
@@ -41432,7 +41707,7 @@ Refer: 32 63 N 1 0 0 1 27 0 2
 EndChar
 
 StartChar: bar.tight_r
-Encoding: 65621 -1 1276
+Encoding: 65622 -1 1284
 Width: 600
 VWidth: 0
 Flags: W
@@ -41443,7 +41718,7 @@ Refer: 93 124 N 1 0 0 1 101 0 2
 EndChar
 
 StartChar: equal.tight_r
-Encoding: 65622 -1 1277
+Encoding: 65623 -1 1285
 Width: 600
 VWidth: 0
 Flags: W
@@ -41454,7 +41729,7 @@ Refer: 30 61 N 1 0 0 1 47 0 2
 EndChar
 
 StartChar: exclam.tight_r
-Encoding: 65623 -1 1278
+Encoding: 65624 -1 1286
 Width: 600
 VWidth: 0
 Flags: W
@@ -41466,7 +41741,7 @@ Refer: 2 33 N 1 0 0 1 93 0 2
 EndChar
 
 StartChar: semicolon.tight_r
-Encoding: 65624 -1 1279
+Encoding: 65625 -1 1287
 Width: 600
 VWidth: 0
 Flags: W
@@ -41478,7 +41753,7 @@ Refer: 28 59 N 1 0 0 1 99 0 2
 EndChar
 
 StartChar: colon.tight_l
-Encoding: 65625 -1 1280
+Encoding: 65626 -1 1288
 Width: 600
 VWidth: 0
 Flags: W
@@ -41490,7 +41765,7 @@ Refer: 27 58 N 1 0 0 1 -99 0 2
 EndChar
 
 StartChar: period.tight_l
-Encoding: 65626 -1 1281
+Encoding: 65627 -1 1289
 Width: 600
 VWidth: 0
 Flags: W
@@ -41502,7 +41777,7 @@ Refer: 15 46 N 1 0 0 1 -99 0 2
 EndChar
 
 StartChar: ampersand.tight_l
-Encoding: 65627 -1 1282
+Encoding: 65628 -1 1290
 Width: 600
 VWidth: 0
 Flags: W
@@ -41514,7 +41789,7 @@ Refer: 7 38 N 1 0 0 1 -8 0 2
 EndChar
 
 StartChar: plus.tight_l
-Encoding: 65628 -1 1283
+Encoding: 65629 -1 1291
 Width: 600
 VWidth: 0
 Flags: W
@@ -41526,7 +41801,7 @@ Refer: 12 43 N 1 0 0 1 -56 0 2
 EndChar
 
 StartChar: slash.tight_l
-Encoding: 65629 -1 1284
+Encoding: 65630 -1 1292
 Width: 600
 VWidth: 0
 Flags: W
@@ -41536,7 +41811,7 @@ Refer: 16 47 N 1 0 0 1 -72 0 2
 EndChar
 
 StartChar: asterisk.tight_l
-Encoding: 65630 -1 1285
+Encoding: 65631 -1 1293
 Width: 600
 VWidth: 0
 Flags: W
@@ -41548,7 +41823,7 @@ Refer: 11 42 N 1 0 0 1 -52 0 2
 EndChar
 
 StartChar: less.tight_l
-Encoding: 65631 -1 1286
+Encoding: 65632 -1 1294
 Width: 600
 VWidth: 0
 Flags: W
@@ -41558,7 +41833,7 @@ Refer: 29 60 N 1 0 0 1 -15 0 2
 EndChar
 
 StartChar: greater.tight_l
-Encoding: 65632 -1 1287
+Encoding: 65633 -1 1295
 Width: 600
 VWidth: 0
 Flags: W
@@ -41568,7 +41843,7 @@ Refer: 31 62 N 1 0 0 1 -15 0 2
 EndChar
 
 StartChar: question.tight_l
-Encoding: 65633 -1 1288
+Encoding: 65634 -1 1296
 Width: 600
 VWidth: 0
 Flags: W
@@ -41580,7 +41855,7 @@ Refer: 32 63 N 1 0 0 1 -27 0 2
 EndChar
 
 StartChar: bar.tight_l
-Encoding: 65634 -1 1289
+Encoding: 65635 -1 1297
 Width: 600
 VWidth: 0
 Flags: W
@@ -41591,7 +41866,7 @@ Refer: 93 124 N 1 0 0 1 -101 0 2
 EndChar
 
 StartChar: exclam.tight_l
-Encoding: 65635 -1 1290
+Encoding: 65636 -1 1298
 Width: 600
 VWidth: 0
 Flags: W
@@ -41603,7 +41878,7 @@ Refer: 2 33 N 1 0 0 1 -93 0 2
 EndChar
 
 StartChar: semicolon.tight_l
-Encoding: 65636 -1 1291
+Encoding: 65637 -1 1299
 Width: 600
 VWidth: 0
 Flags: W
@@ -41615,7 +41890,7 @@ Refer: 28 59 N 1 0 0 1 -99 0 2
 EndChar
 
 StartChar: slash.tight_r2
-Encoding: 65637 -1 1292
+Encoding: 65638 -1 1300
 Width: 600
 VWidth: 0
 Flags: W
@@ -41625,7 +41900,7 @@ Refer: 16 47 N 1 0 0 1 145 0 2
 EndChar
 
 StartChar: period.tight_r2
-Encoding: 65638 -1 1293
+Encoding: 65639 -1 1301
 Width: 600
 VWidth: 0
 Flags: W
@@ -41637,7 +41912,7 @@ Refer: 15 46 N 1 0 0 1 199 0 2
 EndChar
 
 StartChar: ampersand.tight_r2
-Encoding: 65639 -1 1294
+Encoding: 65640 -1 1302
 Width: 600
 VWidth: 0
 Flags: W
@@ -41649,7 +41924,7 @@ Refer: 7 38 N 1 0 0 1 17 0 2
 EndChar
 
 StartChar: plus.tight_r2
-Encoding: 65640 -1 1295
+Encoding: 65641 -1 1303
 Width: 600
 VWidth: 0
 Flags: W
@@ -41661,7 +41936,7 @@ Refer: 12 43 N 1 0 0 1 113 0 2
 EndChar
 
 StartChar: less.tight_r2
-Encoding: 65641 -1 1296
+Encoding: 65642 -1 1304
 Width: 600
 VWidth: 0
 Flags: W
@@ -41671,7 +41946,7 @@ Refer: 29 60 N 1 0 0 1 31 0 2
 EndChar
 
 StartChar: greater.tight_r2
-Encoding: 65642 -1 1297
+Encoding: 65643 -1 1305
 Width: 600
 VWidth: 0
 Flags: W
@@ -41681,7 +41956,7 @@ Refer: 31 62 N 1 0 0 1 31 0 2
 EndChar
 
 StartChar: bar.tight_r2
-Encoding: 65643 -1 1298
+Encoding: 65644 -1 1306
 Width: 600
 VWidth: 0
 Flags: W
@@ -41692,7 +41967,7 @@ Refer: 93 124 N 1 0 0 1 202 0 2
 EndChar
 
 StartChar: slash.tight_l2
-Encoding: 65644 -1 1299
+Encoding: 65645 -1 1307
 Width: 600
 VWidth: 0
 Flags: W
@@ -41702,7 +41977,7 @@ Refer: 16 47 N 1 0 0 1 -145 0 2
 EndChar
 
 StartChar: period.tight_l2
-Encoding: 65645 -1 1300
+Encoding: 65646 -1 1308
 Width: 600
 VWidth: 0
 Flags: W
@@ -41714,7 +41989,7 @@ Refer: 15 46 N 1 0 0 1 -199 0 2
 EndChar
 
 StartChar: ampersand.tight_l2
-Encoding: 65646 -1 1301
+Encoding: 65647 -1 1309
 Width: 600
 VWidth: 0
 Flags: W
@@ -41726,7 +42001,7 @@ Refer: 7 38 N 1 0 0 1 -17 0 2
 EndChar
 
 StartChar: plus.tight_l2
-Encoding: 65647 -1 1302
+Encoding: 65648 -1 1310
 Width: 600
 VWidth: 0
 Flags: W
@@ -41738,7 +42013,7 @@ Refer: 12 43 N 1 0 0 1 -113 0 2
 EndChar
 
 StartChar: less.tight_l2
-Encoding: 65648 -1 1303
+Encoding: 65649 -1 1311
 Width: 600
 VWidth: 0
 Flags: W
@@ -41748,7 +42023,7 @@ Refer: 29 60 N 1 0 0 1 -31 0 2
 EndChar
 
 StartChar: greater.tight_l2
-Encoding: 65649 -1 1304
+Encoding: 65650 -1 1312
 Width: 600
 VWidth: 0
 Flags: W
@@ -41758,7 +42033,7 @@ Refer: 31 62 N 1 0 0 1 -31 0 2
 EndChar
 
 StartChar: bar.tight_l2
-Encoding: 65650 -1 1305
+Encoding: 65651 -1 1313
 Width: 600
 VWidth: 0
 Flags: W
@@ -41769,7 +42044,7 @@ Refer: 93 124 N 1 0 0 1 -202 0 2
 EndChar
 
 StartChar: less_bar_greater.liga
-Encoding: 65651 -1 1306
+Encoding: 65652 -1 1314
 Width: 600
 VWidth: 0
 Flags: W
@@ -41843,7 +42118,7 @@ EndSplineSet
 EndChar
 
 StartChar: greater.dtail
-Encoding: 65652 -1 1307
+Encoding: 65653 -1 1315
 Width: 600
 VWidth: 0
 Flags: W
@@ -41887,7 +42162,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.dtail
-Encoding: 65653 -1 1308
+Encoding: 65654 -1 1316
 Width: 600
 VWidth: 0
 Flags: W
@@ -41934,7 +42209,7 @@ EndSplineSet
 EndChar
 
 StartChar: greater.twohead
-Encoding: 65654 -1 1309
+Encoding: 65655 -1 1317
 Width: 600
 VWidth: 0
 Flags: W
@@ -42010,7 +42285,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.twohead
-Encoding: 65655 -1 1310
+Encoding: 65656 -1 1318
 Width: 600
 VWidth: 0
 Flags: W
@@ -42099,29 +42374,29 @@ EndSplineSet
 EndChar
 
 StartChar: greater.shaft
-Encoding: 65656 -1 1311
+Encoding: 65657 -1 1319
 Width: 600
 VWidth: 0
 Flags: W
 HStem: 231 79<-10 610>
 LayerCount: 2
 Fore
-Refer: 1239 -1 N 1 0 0 1 0 0 2
+Refer: 1247 -1 N 1 0 0 1 0 0 2
 EndChar
 
 StartChar: less.shaft
-Encoding: 65657 -1 1312
+Encoding: 65658 -1 1320
 Width: 600
 VWidth: 0
 Flags: W
 HStem: 231 79<-10 610>
 LayerCount: 2
 Fore
-Refer: 1239 -1 N 1 0 0 1 0 0 2
+Refer: 1247 -1 N 1 0 0 1 0 0 2
 EndChar
 
 StartChar: greater.warrow
-Encoding: 65658 -1 1313
+Encoding: 65659 -1 1321
 Width: 600
 VWidth: 0
 Flags: W
@@ -42181,7 +42456,7 @@ EndSplineSet
 EndChar
 
 StartChar: greater.warrow.low
-Encoding: 65659 -1 1314
+Encoding: 65660 -1 1322
 Width: 600
 VWidth: 0
 Flags: W
@@ -42241,7 +42516,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.warrow
-Encoding: 65660 -1 1315
+Encoding: 65661 -1 1323
 Width: 600
 VWidth: 0
 Flags: W
@@ -42307,7 +42582,7 @@ EndSplineSet
 EndChar
 
 StartChar: less.comment
-Encoding: 65661 -1 1316
+Encoding: 65662 -1 1324
 Width: 600
 VWidth: 0
 Flags: W
@@ -42360,7 +42635,7 @@ EndSplineSet
 EndChar
 
 StartChar: exclam.comment
-Encoding: 65662 -1 1317
+Encoding: 65663 -1 1325
 Width: 600
 VWidth: 0
 Flags: W

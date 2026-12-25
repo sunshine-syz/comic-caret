@@ -1,5 +1,6 @@
 """Draw the circled figures into the SFD: ① … ⑳ ⓪ (U+2460–U+2473, U+24EA) and the black
-❶ … ❿ ⓫ … ⓴ ⓿ (U+2776–U+277F, U+24EB–U+24F4, U+24FF).
+❶ … ❿ ⓫ … ⓴ ⓿ (U+2776–U+277F, U+24EB–U+24F4, U+24FF); and ⓘ (U+24D8), which CLI tools
+print before a notice.
 
 Usage: python3 tools/add_circled.py [SFD]
 
@@ -22,6 +23,9 @@ A black one is its white one filled: the ring's outer outline, with the white on
 cut out of it where they stand, as Monaspace's ❶ carries its ①'s figure. A hole can't be a
 reference, so each is an outline.
 
+ⓘ is the ring over a component of its own (i.circled), the small i of the superscripts at
+LETTER_SCALE: ⁱ grows in the bold and slants in the italic, and ⓘ does neither.
+
 The script owns these glyphs (CODES) and their components (COMPONENTS), and redraws them in
 place, so running it again changes nothing but ModificationTime. Run tools/add_marks.py and
 tools/add_ligatures.py after it.
@@ -36,11 +40,14 @@ from project import ADVANCE, SYMBOL_SIDE, invalid_glyphs, run_generator
 WHITE = {**{0x2460 + n - 1: n for n in range(1, 21)}, 0x24EA: 0}
 BLACK = {**{0x2776 + n - 1: n for n in range(1, 11)}, **{0x24EB + n - 11: n for n in range(11, 21)},
          0x24FF: 0}
-CODES = (*WHITE, *BLACK)
+INFORMATION = 0x24D8
+CODES = (*WHITE, *BLACK, INFORMATION)
 RING_NAME = "circle.figure"
 FIGURES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 FIGURE_NAMES = tuple(f"{figure}.circled" for figure in FIGURES)
-COMPONENTS = (RING_NAME, *FIGURE_NAMES)  # unencoded, built into the circled figures
+LETTER_NAME = "i.circled"
+# unencoded, built into the circled figures and ⓘ
+COMPONENTS = (RING_NAME, *FIGURE_NAMES, LETTER_NAME)
 
 DISC = 0x25CF
 CX = ADVANCE / 2
@@ -51,6 +58,7 @@ RING = 46
 # The figures' height over the small figures': 270, 0.47 of the ring's height, as Monaspace's
 # are (287 in 606). The small figures whole, 0.58, are the size a CJK fallback font draws.
 FIGURE_HEIGHT = 0.82
+LETTER_SCALE = 0.95  # ⓘ's i, taller than the figures: its dot needs the height
 # Two figures side by side, each this wide over one alone, span 0.75 of the ring's counter:
 # Monaspace's pairs span 0.69 (⑩) to 0.76 (⑳) of its own.
 DOUBLE_WIDTH = 0.76
@@ -117,12 +125,20 @@ def filled(drawn, white):
     return geo.cleanup(out)
 
 
+def information(font, cy):
+    """ⓘ and its i, centred in the ring, whose middle is at `cy`."""
+    letter = geo.transformed(measure.ink(font, "i.small"), psMat.scale(LETTER_SCALE))
+    return {LETTER_NAME: geo.cleanup(geo.centred(letter, CX, cy)),
+            INFORMATION: geo.Ref((RING_NAME, psMat.identity()), (LETTER_NAME, psMat.identity()))}
+
+
 def build(font):
     """Every glyph: code point (or a component's name) -> outline layer, or Ref for a glyph
     made of references."""
     out = {RING_NAME: ring(font)}
     _, y0, _, y1 = out[RING_NAME].boundingBox()
     out.update(figures(font, (y0 + y1) / 2))
+    out.update(information(font, (y0 + y1) / 2))
     by_number = {}
     for code, number in WHITE.items():
         out[code] = by_number[number] = circled(out, number)
