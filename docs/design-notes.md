@@ -770,16 +770,20 @@ The rules live in `src/ligatures.fea`; these are the choices behind them.
   draw `⩽` there too and offer `⇐` as an opt-in (`cv20`, `cv63`); Intel One Mono draws no
   ligatures unless asked (`ss01`). Comic Caret has no opt-in for it yet; with `calt` off, `<=`
   shows as typed.
-- **Beside a name.** `/*` `/**` stay plain after a name (`src/*`), and so do `*/` before one
-  (cron's `*/5`) and `>>` `>>>` after one (`Vec<Vec<u8>>`), unless a name or a number follows,
-  as in a shift without spaces (`x>>1`, `cin>>n`). With spaces, `a >> b` still tightens.
+- **Beside a name.** `_` is part of a name, not an operator, so `count_++` `x_!=y` `Foo::_x`
+  join as they do beside a letter. `/*` `/**` stay plain after a name (`src/*`), and so do `*/`
+  before one (cron's `*/5`), unless a name, a closing bracket or an `=` before it shows that it
+  closes a comment (`/*x*/f()`, LLVM's `/*IsMulti=*/false`; a glob such as `foo*/bar` can't be
+  told from it, and joins), and `>>` `>>>` after one (`Vec<Vec<u8>>`), unless a name or a
+  number follows, as in a shift without spaces (`x>>1`, `cin>>n`). With spaces, `a >> b` still
+  tightens.
 - **Binaries and heredocs.** `<<` and `<<<` before a name, a number or a quote stay plain
   unless an operand stands before them. So Erlang's and Elixir's binaries (`<<1, 2>>`,
-  `<<"a">>`) open as they close, and heredocs and here-strings (`cat <<EOF`, `<<<"$x"`, PHP's
-  `<<<EOT`) show as typed, as `<<-EOF` does; a shift without spaces (`x<<1`, `cout<<x`) still
-  tightens. Fira Code tightens a binary at both ends, Maple Mono only where it opens. A quote
-  counts as an operand, so `">>"` in a string stays plain where `"<<"` tightens:
-  `cout<<"a"<<"b"` can't be told from it.
+  `<<"a">>`) open as they close, and heredocs and here-strings (`cat <<EOF`, `cat <<\EOF`,
+  `<<<"$x"`, `<<<$x`, PHP's `<<<EOT`) show as typed, as `<<-EOF` does; a shift without spaces
+  (`x<<1`, `cout<<x`) still tightens. Fira Code tightens a binary at both ends, Maple Mono only
+  where it opens. A quote counts as an operand, so `">>"` in a string stays plain where `"<<"`
+  tightens: `cout<<"a"<<"b"` can't be told from it.
 - **`..`.** A range or a slice tightens: after a name, a number, a closing quote or a bracket,
   or before a name, a number, a quote or a closing bracket (`0..n` `'a'..'z'` `&s[..n]`
   `[1..]` `{ ..x }`), as in Fira Code and Maple Mono. A path stays as typed, quoted or not

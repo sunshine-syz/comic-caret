@@ -112,7 +112,7 @@ Sequences that run into other operators stay as separate characters, for example
 React fragment; `..` in a path or a Python import, as in `../`, `cd ..` and `from .. import`;
 and pairs beside a name where they are no operator, as in `src/*`, `*/5` and `Vec<Vec<u8>>`.
 An Erlang or Elixir binary, as in `<<1, 2>>`, stays plain too, and so do heredocs and
-here-strings: `cat <<EOF`, `<<<"$x"`, PHP's `<<<EOT`, and `<<-EOF`, `<<-'EOF'`, `<<-"EOF"`
+here-strings: `cat <<EOF`, `<<<"$x"`, `<<<$x`, PHP's `<<<EOT`, and `<<-EOF`, `<<-'EOF'`, `<<-"EOF"`
 and `<<-\EOF`; with a space, `<<- EOF` draws the two-headed arrow, since that is how R writes
 `x <<- y`.
 

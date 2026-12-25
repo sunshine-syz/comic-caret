@@ -3,6 +3,13 @@
 ## 2.9 (unreleased)
 
 - New: the circled numbers `①` to `⑳` and `⓪`, and the black `❶` to `⓴` and `⓿`, each one cell wide. Without them a fallback font drew them two cells wide, and Ghostty showed such a glyph at full size before a space and shrunk into one cell before anything else, so `③ ` and `③,` came out at two sizes. The ring is 570 across, the widest a symbol may be, and the figure inside stands 0.47 as tall as it, as in Monaspace, the only reference font with them; a CJK fallback font's figure fills more of its ring. The zero inside a ring has no dot. A black one is its white one filled, with the same figure cut out of it. The italic keeps them upright and the bold keeps them as the regular draws them.
+- A `_` in a name no longer stops the ligature beside it: `count_++` `x_!=y` `foo::_bar` `obj?._x` `{..._opts}` join as `i++` `x!=y` do, as in Fira Code and Maple Mono. The font took `_` for an operator.
+- `//` joins before `#` (`//#region`, `//# sourceMappingURL`), and `//` `///` `/*` `/**` join right after `+` or `-`, so a comment at the start of a diff's line looks as the others do. `/*` joins before `#` too (`/*#__PURE__*/`).
+- A comment inside a line closes as it opens: `/*x*/f()` and `/*IsMulti=*/false` showed a joined `/*` and a plain `*/`. Cron's `*/5` stays as typed.
+- `::` joins in CSS's `&::after` and `*::before`, and `...` and `&&` in C++'s parameter packs: `Ts...>` `T&&... args` `T &...args`.
+- A comparison or a logical operator joins before `*` `&` `~` or a decimal point on an operand, as it did before `-` and `!`: `p&&*q` `a!=*b` `x>=.5`. `++` joins in `C++.` `C++/CLI` `g++-12`.
+- `..` joins between braces: `${a}..${b}` `{..}`.
+- These stay as typed, as their like already did: `>>` that closes generics after `}` (`A<B<{}>>;`), the here-string `<<<$x` and the heredoc `<<\EOF`, and `?:` after a quoted property name (`'content-type'?: string`).
 
 ## 2.8 (2026-11)
 

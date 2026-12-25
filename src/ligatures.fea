@@ -11,11 +11,13 @@ languagesystem latn dflt;
 
 # Every glyph that shows an operator character, plain or already substituted. The fixed
 # ligatures fire only when neither neighbour is in this class, or when a @Prefix follows them.
-@Op = [exclam numbersign ampersand asterisk plus hyphen period slash colon less equal greater
-  question bar asciitilde underscore
+# Not _: it is part of a name (count_++ x_!=y Foo::_bar). @OpButSign lacks + and -, which open
+# a diff's lines, so a comment may start right after one (+// x).
+@OpButSign = [exclam numbersign ampersand asterisk period slash colon less equal greater
+  question bar asciitilde
   LIG colon.eq
   hyphen.sta hyphen.mid hyphen.end equal.sta equal.mid equal.end
-  underscore.sta underscore.mid underscore.end numbersign.sta numbersign.mid numbersign.end
+  numbersign.sta numbersign.mid numbersign.end
   asciitilde.sta asciitilde.mid asciitilde.end asciitilde.mid.low asciitilde.end.low
   less.arrow greater.arrow less.darrow greater.darrow
   less.warrow greater.warrow greater.warrow.low less.dtail greater.dtail
@@ -30,6 +32,7 @@ languagesystem latn dflt;
   slash.tight_r2 period.tight_r2 ampersand.tight_r2 plus.tight_r2
   less.tight_r2 greater.tight_r2 bar.tight_r2 slash.tight_l2 period.tight_l2 ampersand.tight_l2
   plus.tight_l2 less.tight_l2 greater.tight_l2 bar.tight_l2];
+@Op = [@OpButSign plus hyphen];
 
 # The combining marks tools/add_marks.py makes. Nothing joins into a character that carries
 # one: the ligatures' glyphs have no mark anchors (add_marks.py anchors the encoded glyphs), so
@@ -50,17 +53,22 @@ languagesystem latn dflt;
 # A digit after <- makes it a minus sign: x<-1 is x < -1.
 @Digit = [zero one two three four five six seven eight nine];
 # What a name ends in. /* or /** after one is a path (src/*), */ before one a step in a cron
-# field (*/5), and >> or >>> after one closes generics (Vec<Vec<u8>>): none is an operator.
+# field (*/5) unless it closes a comment, and >> or >>> after one closes generics
+# (Vec<Vec<u8>>): none is an operator.
 @Word = [A - Z a - z @Digit underscore];
-# What ends an operand. Generics close after one (Vec<u8>> Box<dyn Fn()>> Vec<[u8; 4]>>), and
-# so does an Erlang or Elixir binary (<<1>> <<"a">>), but never right before a name or a
-# number, as a shift without spaces does: cin>>n, x>>1, a>>>0. << after one is a shift, as in
-# x<<1, where a binary or a heredoc opens with <<1 or <<EOF; and .. after one is a range, as
-# in 0..n.
-@Operand = [@Word parenright bracketright quotedbl quotesingle];
-# A sign or a not, when an operand follows it: -1 !b !(a). A comparison or a logical operator
-# before one still joins, as x!=-1 and a&&!b do, and as x==-1 joins as a run.
-@Prefix = [hyphen exclam];
+# What ends an operand. Generics close after one (Vec<u8>> Box<dyn Fn()>> Vec<[u8; 4]>>
+# A<B<{}>>), and so does an Erlang or Elixir binary (<<1>> <<"a">>), but never right before a
+# name or a number, as a shift without spaces does: cin>>n, x>>1, a>>>0. << after one is a
+# shift, as in x<<1, where a binary or a heredoc opens with <<1 or <<EOF; and .. after one is a
+# range, as in 0..n.
+@Operand = [@Word parenright bracketright braceright quotedbl quotesingle];
+# What a heredoc's delimiter or a here-string starts with after << or <<<, and an Erlang or
+# Elixir binary's first element: <<EOF <<'EOF' <<\EOF <<<"$x" <<<$x <<1.
+@HereStart = [@Word quotedbl quotesingle dollar backslash];
+# A unary operator or a decimal point, when an operand follows it: -1 !b !(a) *p &x ~m .5. A
+# comparison or a logical operator before one still joins, as x!=-1 and a&&!b do, and as x==-1
+# joins as a run.
+@Prefix = [hyphen exclam asterisk ampersand asciitilde period];
 @OperandStart = [@Word parenleft];
 # What ends a TypeScript property name before its optional ?: : name?: T, [K in keyof T]?: T.
 @PropertyEnd = [@Word dollar bracketright];
@@ -411,28 +419,32 @@ feature calt {
   #    tightens its pair or three as it stands alone and keeps its = as typed, whatever starts
   #    the value after it, as Maple Mono does, so x&&=-1 reads as x&&= -1. Where its = opens a
   #    run of its own (&&== ||=>), or follows < or > before = < > (<<== >>>=>), it is no
-  #    assignment and stays as typed. An = may open << (=<<), as
-  #    Haskell's bind does; /// and /** open doc comments, so they tighten as // and /* do, and a
-  #    comment opener tightens before the ! or < that marks a doc comment (//! /*! ///< /**<).
+  #    assignment and stays as typed. An = may open << (=<<), as Haskell's bind does; /// and /** open doc comments, so they tighten as // and /* do, and a
+  #    comment opener tightens before the ! or < that marks a doc comment (//! /*! ///< /**<)
+  #    or a # (//#region /*#__PURE__*/), and also opens after a diff's + or -.
   #    None tightens beside a @Word where it is no operator there. .. tightens in a range or a
   #    slice: after a name, a number, a closing quote or a bracket, or before a name, a number,
   #    a quote or a closing bracket (0..n 'a'..'z' [..n] [1..] { ..x }), so a path (../, cd ..)
   #    and Python's relative import (from .. import) stay as typed; ... also after the > of a
   #    placeholder, as in a usage line's <FILE>....
   lookup lig_tight {
-    ignore sub @Op slash' slash slash;
+    ignore sub @OpButSign slash' slash slash;
     sub slash' lookup lig_tight_r2 slash slash' lookup lig_tight_l2 [exclam less];
     ignore sub slash' slash slash @OpOrMark;
     sub slash' lookup lig_tight_r2 slash slash' lookup lig_tight_l2;
     ignore sub @Word slash' asterisk asterisk;
-    ignore sub @Op slash' asterisk asterisk;
+    ignore sub @OpButSign slash' asterisk asterisk;
     sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l asterisk' lookup lig_tight_l
       [exclam less];
     ignore sub slash' asterisk asterisk @OpOrMark;
     sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l asterisk' lookup lig_tight_l;
     ignore sub f r o m space period' period;  # Python's relative imports: from ..x, from ...x
+    # A C++ parameter pack closes a template's list, or follows & or &&: Ts...> T&&... args.
+    sub [@Operand ampersand ampersand.tight_l] period' lookup lig_tight_r2 period
+      period' lookup lig_tight_l2 greater;
     ignore sub period' period period @OpOrMark;
-    sub greater period' lookup lig_tight_r2 period period' lookup lig_tight_l2;
+    sub [greater ampersand ampersand.tight_l] period' lookup lig_tight_r2 period
+      period' lookup lig_tight_l2;
     ignore sub @Op period' period period;
     # A prompt stays as typed: ... >>> >> with nothing before them in the run and a space
     # after. Python's REPL redraws its line with the cursor at column 0, and a terminal that
@@ -457,8 +469,8 @@ feature calt {
     # A here-string and PHP's heredoc open as typed, as << does before a name or a quote:
     # <<<"$x" <<<EOT.
     sub @Operand less' lookup lig_tight_r2 less less' lookup lig_tight_l2
-      [@Word quotedbl quotesingle];
-    ignore sub less' less less [@Word quotedbl quotesingle];
+      @HereStart;
+    ignore sub less' less less @HereStart;
     sub less' lookup lig_tight_r2 less less' lookup lig_tight_l2;
     ignore sub @Op greater' greater greater;
     ignore sub greater' greater greater equal [equal less greater];
@@ -487,6 +499,8 @@ feature calt {
     sub period' lookup lig_tight_r period' lookup lig_tight_l @Operand;
     # After generics close, before a name: Vec::<u8>::new(), vector<int>::iterator.
     sub greater colon' lookup lig_tight_r colon' lookup lig_tight_l @Word;
+    # A CSS pseudo-element of any element or of the nesting selector: *::before &::-moz-x.
+    sub [asterisk ampersand] colon' lookup lig_tight_r colon' lookup lig_tight_l [@Word hyphen];
     ignore sub @Op colon' colon;
     # Before a turbofish, a glob, a destructor or a negative step: a::<T> std::* ::~T [::-1].
     sub colon' lookup lig_tight_r colon' lookup lig_tight_l [less asterisk hyphen asciitilde];
@@ -504,20 +518,26 @@ feature calt {
     ignore sub @Op ampersand' ampersand;
     sub ampersand' lookup lig_tight_r ampersand' lookup lig_tight_l @Prefix @OperandStart;
     sub ampersand' lookup lig_tight_r ampersand' lookup lig_tight_l equal;
+    sub ampersand' lookup lig_tight_r ampersand' lookup lig_tight_l period period period;
     ignore sub ampersand' ampersand @OpOrMark;
     sub ampersand' lookup lig_tight_r ampersand' lookup lig_tight_l;
     ignore sub @Op plus' plus;
+    # A name that ends in ++, before punctuation: C++. C++/CLI g++-12.
+    sub plus' lookup lig_tight_r plus' lookup lig_tight_l [period colon slash hyphen];
     ignore sub plus' plus @OpOrMark;
     sub plus' lookup lig_tight_r plus' lookup lig_tight_l;
-    ignore sub @Op slash' slash;
-    sub slash' lookup lig_tight_r slash' lookup lig_tight_l [exclam less equal];
+    ignore sub @OpButSign slash' slash;
+    sub slash' lookup lig_tight_r slash' lookup lig_tight_l [exclam less equal numbersign];
     ignore sub slash' slash @OpOrMark;
     sub slash' lookup lig_tight_r slash' lookup lig_tight_l;
     ignore sub @Word slash' asterisk;
-    ignore sub @Op slash' asterisk;
-    sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l [exclam less];
+    ignore sub @OpButSign slash' asterisk;
+    sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l [exclam less numbersign];
     ignore sub slash' asterisk @OpOrMark;
     sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l;
+    # A comment inside a line closes before a name too: /*x*/f(), /*IsMulti=*/false.
+    sub [@Word parenright bracketright braceright equal] asterisk' lookup lig_tight_r
+      slash' lookup lig_tight_l @Word;
     ignore sub @Op asterisk' slash;
     ignore sub asterisk' slash @OpOrMark;
     ignore sub asterisk' slash @Word;
@@ -529,8 +549,8 @@ feature calt {
     ignore sub less' less @OpOrMark;
     # An Erlang or Elixir binary opens as typed, as it closes (<<1>> <<"a">>), and so does a
     # heredoc, as <<-EOF does (cat <<EOF). A shift without spaces still tightens: x<<1.
-    sub @Operand less' lookup lig_tight_r less' lookup lig_tight_l [@Word quotedbl quotesingle];
-    ignore sub less' less [@Word quotedbl quotesingle];
+    sub @Operand less' lookup lig_tight_r less' lookup lig_tight_l @HereStart;
+    ignore sub less' less @HereStart;
     sub less' lookup lig_tight_r less' lookup lig_tight_l;
     ignore sub @Op greater' greater;
     ignore sub greater' greater equal [equal less greater];
@@ -550,8 +570,11 @@ feature calt {
     # ?. tightens after a name too, as JavaScript's optional chaining a?.b does; Rust's x?.y,
     # ? then a field, can't be told apart from it.
     ignore sub @Op question' [period colon];
+    # A quote after a name closes a property's (.. above): 'content-type'?: T, but not '?:'.
+    ignore sub @Word [quotedbl quotesingle] question' colon;
     ignore sub @PropertyEnd question' colon;
-    sub question' lookup lig_tight_r [period colon]' lookup lig_tight_l @Prefix @OperandStart;
+    sub question' lookup lig_tight_r [period colon]' lookup lig_tight_l [hyphen exclam]
+      @OperandStart;
     ignore sub question' [period colon] @OpOrMark;
     sub question' lookup lig_tight_r [period colon]' lookup lig_tight_l;
   } lig_tight;

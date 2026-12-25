@@ -285,6 +285,7 @@ LIGATED = {
     "??": ["question.tight_r", "question.tight_l"],
     "a?.b": ["a", "question.tight_r", "period.tight_l", "b"],
     "a ?: b": ["a", "space", "question.tight_r", "colon.tight_l", "space", "b"],
+    "'?:'": ["quotesingle", "question.tight_r", "colon.tight_l", "quotesingle"],
     "(?:a)": ["parenleft", "question.tight_r", "colon.tight_l", "a", "parenright"],
     # === as three bars, as !== draws them
     "===": ["LIG", "LIG", "equal_equal_equal.liga"],
@@ -385,6 +386,57 @@ LIGATED = {
                 "parenright"],
     "a??-1": ["a", "question.tight_r", "question.tight_l", "hyphen", "one"],
     "a?.-b": ["a", "question.tight_r", "period.tight_l", "hyphen", "b"],
+    # and before a dereference, an address, a complement or a decimal point
+    "*a!=*b": ["asterisk", "a", "LIG", "exclam_equal.liga", "asterisk", "b"],
+    "p&&*q": ["p", "ampersand.tight_r", "ampersand.tight_l", "asterisk", "q"],
+    "p||&q": ["p", "bar.tight_r", "bar.tight_l", "ampersand", "q"],
+    "a<=~b": ["a", "LIG", "less_equal.liga", "asciitilde", "b"],
+    "x>=.5": ["x", "LIG", "greater_equal.liga", "period", "five"],
+    # ++ in a name, before the punctuation after it
+    "C++.": ["C", "plus.tight_r", "plus.tight_l", "period"],
+    "C++: x": ["C", "plus.tight_r", "plus.tight_l", "colon", "space", "x"],
+    "C++/x": ["C", "plus.tight_r", "plus.tight_l", "slash", "x"],
+    "g++-1": ["g", "plus.tight_r", "plus.tight_l", "hyphen", "one"],
+    # Beside a name's _, which is no operator
+    "x_!=y": ["x", "underscore", "LIG", "exclam_equal.liga", "y"],
+    "n_<=_m": ["n", "underscore", "LIG", "less_equal.liga", "underscore", "m"],
+    "n_++": ["n", "underscore", "plus.tight_r", "plus.tight_l"],
+    "Foo_::_x": ["F", "o", "o", "underscore", "colon.tight_r", "colon.tight_l", "underscore", "x"],
+    "{..._x}": ["braceleft", "period.tight_r2", "period", "period.tight_l2", "underscore", "x",
+                "braceright"],
+    "a?._b": ["a", "question.tight_r", "period.tight_l", "underscore", "b"],
+    # A comment opener before the # of an editor's region or a source map, and after the + or -
+    # of a diff's line
+    "//#region": ["slash.tight_r", "slash.tight_l", "numbersign", "r", "e", "g", "i", "o", "n"],
+    "+// x": ["plus", "slash.tight_r", "slash.tight_l", "space", "x"],
+    "-// x": ["hyphen", "slash.tight_r", "slash.tight_l", "space", "x"],
+    "+/* x": ["plus", "slash.tight_r", "asterisk.tight_l", "space", "x"],
+    "+/// x": ["plus", "slash.tight_r2", "slash", "slash.tight_l2", "space", "x"],
+    "-/** x": ["hyphen", "slash.tight_r", "asterisk.tight_l", "asterisk.tight_l", "space", "x"],
+    # A comment inside a line opens and closes alike, before a name too
+    "/*a*/f": ["slash.tight_r", "asterisk.tight_l", "a", "asterisk.tight_r", "slash.tight_l", "f"],
+    "/*n=*/0": ["slash.tight_r", "asterisk.tight_l", "n", "equal", "asterisk.tight_r",
+                "slash.tight_l", "zero"],
+    "/*#P_*/f": ["slash.tight_r", "asterisk.tight_l", "numbersign", "P", "underscore",
+                 "asterisk.tight_r", "slash.tight_l", "f"],
+    # A CSS pseudo-element of the nesting selector or of any element
+    "&::after": ["ampersand", "colon.tight_r", "colon.tight_l", "a", "f", "t", "e", "r"],
+    "*::before": ["asterisk", "colon.tight_r", "colon.tight_l", "b", "e", "f", "o", "r", "e"],
+    "&::-moz-x": ["ampersand", "colon.tight_r", "colon.tight_l", "hyphen", "m", "o", "z",
+                  "hyphen", "x"],
+    # A C++ parameter pack, before the > that closes its list and after & or &&
+    "Ts...>": ["T", "s", "period.tight_r2", "period", "period.tight_l2", "greater"],
+    "T&&... t": ["T", "ampersand.tight_r", "ampersand.tight_l", "period.tight_r2", "period",
+                 "period.tight_l2", "space", "t"],
+    "T &&...>": ["T", "space", "ampersand.tight_r", "ampersand.tight_l", "period.tight_r2",
+                 "period", "period.tight_l2", "greater"],
+    "T &...t": ["T", "space", "ampersand", "period.tight_r2", "period", "period.tight_l2", "t"],
+    # A range between braces, and a shift after one
+    "${a}..${b}": ["dollar", "braceleft", "a", "braceright", "period.tight_r", "period.tight_l",
+                   "dollar", "braceleft", "b", "braceright"],
+    "{..}": ["braceleft", "period.tight_r", "period.tight_l", "braceright"],
+    "${x}>>f": ["dollar", "braceleft", "x", "braceright", "greater.tight_r", "greater.tight_l",
+                "f"],
 }
 
 # Input that must shape exactly as it does with calt off.
@@ -431,18 +483,21 @@ PLAIN = [
     # .. in a path, quoted or not, and Python's relative imports
     "../x", "cd ..", "../..", '"../.."', "'..'", 'cd "$DIR/.."', 'path.join(d, "..")',
     "from .. import", "from ..models import x", "from ... import x", "from ...pkg import x",
+    "from .._x import y",
     # .. after another operator: the tail of a longer run, or Dart's cascade after ?
     "....x", "+...x", "x?..y",
     # An Erlang or Elixir binary, and a heredoc, as <<-EOF is: a shell's here-string and PHP's
     # heredoc open with <<<
     "<<1, 2, 3>>", '<<"abc">>', "X = <<1, 2>>", "cat <<EOF", 'tr a b <<<"$x"', "$x = <<<EOT",
-    "<<<'EOT'",
+    "<<<'EOT'", "<<<$x", "<<<${x}", "tr a b <<<$(f)", "<<<$'a'", "cat <<\\EOF",
     # TypeScript's optional property, where ?: is no operator
-    "x?: T", "[K]?: T",
+    "x?: T", "[K]?: T", "'k'?: T", '"k"?: T',
+    # A cron step or a glob in quotes
+    "'*/5 * *'", "'*/x'",
     # A path's glob, a cron step and closing generics, where a pair after or before a name is
     # no operator
     "src/*", "src/**/*.js", "*/5", "Vec<Vec<u8>>", "A<B<C<D>>>", "Box<dyn Fn()>>",
-    "Vec<[u8; 4]>>",
+    "Vec<[u8; 4]>>", "A<B<{ x: T }>>;", "f<A<{}>>()", "A<B<C<{}>>>;",
 ]
 
 
