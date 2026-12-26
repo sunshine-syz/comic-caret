@@ -131,11 +131,25 @@ def outer(layer):
     return out
 
 
-def knocked_out(ring, figures):
-    """`ring` filled in, with each outline of `figures` cut out of it where it lies."""
+def offset(outline, pen, overlap="layer"):
+    """The outline grown by `pen`, (width, height, turn): stroked, the stroke's inner edge dropped,
+    and united with the outline. `overlap` is how the stroke removes its own overlaps first, if at
+    all."""
+    layer = outline.dup()
+    layer.stroke("elliptical", *pen, "round", "round", removeinternal=True,
+                 removeoverlap=overlap)
+    layer += outline.dup()  # removeOverlap() would change the outline's own contours
+    layer.removeOverlap()
+    return layer
+
+
+def knocked_out(ring, figures, weight):
+    """`ring` filled in, with each outline of `figures`, left to right, cut out of it `weight`
+    heavier and moved apart as far, so the white between them stays."""
     out = outer(ring)
-    for layer in figures:
-        out += holes(layer)
+    for k, layer in enumerate(figures):
+        apart = (k - (len(figures) - 1) / 2) * weight
+        out += holes(moved(offset(layer, (weight, weight, 0)), apart, 0))
     return cleanup(out)
 
 

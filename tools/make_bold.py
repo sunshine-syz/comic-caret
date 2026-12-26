@@ -13,7 +13,7 @@ classify() puts every glyph of the regular in one of three sets:
 
 - BOLDER: what a pen writes: letters, figures, the combining marks, punctuation, symbols,
   arrows and the ligatures. Each outline grows outward by an elliptical pen, PEN wide and
-  tall (offset()). A stem grows half the pen's width on each side and a level stroke half
+  tall (geo.offset()). A stem grows half the pen's width on each side and a level stroke half
   its height, so a bold letter keeps the regular's rows. Some glyphs take another pen
   (pen_of()): the small parts a smaller one (small_pen()), the heavy marks a larger one
   (HEAVY), | and ¦ a wider one (BAR_WEIGHT), and the glyphs of TURNED, ROUND, NARROW and
@@ -22,7 +22,8 @@ classify() puts every glyph of the regular in one of three sets:
   them (SHARED_BLOCKS, SHARED_CHARS), and .notdef, a box. Copied unchanged, then hinted again
   under the bold's zones (run_generator()'s rehint).
 - CIRCLED: the circled numbers and ⓘ. Their ring, which fills the cell, stays, and the figures
-  in it grow by small_pen(), as the superscripts they are made from do (grow_circled()).
+  in it grow by small_pen(), scaled as they are from the superscripts, so they grow bolder
+  as those do (grow_circled()).
 
 The offset grows every edge alike, so - stays centred on the math axis and the ligature
 pieces still match at their seams; a piece's flat cut end past the cell is trimmed back to
@@ -62,7 +63,7 @@ import psMat
 
 import lig_geometry as geo
 import project
-from add_circled import BLACK, COMPONENTS, INFORMATION, RING_NAME, WHITE
+from add_circled import BLACK, INFORMATION, RING_NAME, SCALES, WHITE
 from add_circled import CODES as CIRCLED_CODES
 from add_ligatures import GENERATED, TIGHT_ENDS
 from add_marks import MARKS
@@ -120,7 +121,10 @@ SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("⊕⊖
 
 # The white between the two grown figures' boxes in ⑩ … ⑲ and in ⑳, and how much narrower ⑳'s
 # are than the regular's: so far apart, no pair stands nearer the ring than Monaspace's 24.
-TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.95
+TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.9
+# How much heavier ❶ … ⓴'s figures are cut than ① … ⑳'s are drawn: less than the regular's 18, as
+# the grown figures are heavier than the regular's black ones already. At 20, ❽'s counter shut.
+CIRCLED_BLACK_WEIGHT = 8
 
 # The heavy marks, each drawn as its light glyph pushed out (docs/design-notes.md), and that
 # glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, ➜ for →, and ✱, drawn on its own, for *. Each
@@ -429,12 +433,14 @@ def pens(font):
 
 
 def grow_circled(font, scratch, pen):
-    """Grow the figures of the circled numbers and ⓘ's i by `pen` inside the ring, which stays;
-    set each pair apart again, and cut the black numbers' figures anew from the white ones'."""
-    for name in COMPONENTS:
-        if name != RING_NAME:
-            font[name].foreground = emboldened(name, font[name].foreground, scratch, pen)
-            font[name].autoHint()
+    """Grow the figures of the circled numbers and ⓘ's i by `pen`, the small figures', at their
+    own SCALES inside the ring, which stays; set each pair apart again, and cut the black
+    numbers' figures anew from the white ones'."""
+    width, height, turn = pen
+    for name, (x, y) in SCALES.items():
+        font[name].foreground = emboldened(name, font[name].foreground, scratch,
+                                           (width * x, height * y, turn))
+        font[name].autoHint()
     font[INFORMATION].autoHint()
     by_number = {}
     for code, number in WHITE.items():
@@ -450,7 +456,8 @@ def grow_circled(font, scratch, pen):
         by_number[number] = [geo.transformed(ink(font, name), matrix)
                              for name, matrix, *_ in figures]
     for code, number in BLACK.items():
-        font[code].foreground = geo.knocked_out(ink(font, RING_NAME), by_number[number])
+        font[code].foreground = geo.knocked_out(ink(font, RING_NAME), by_number[number],
+                                                CIRCLED_BLACK_WEIGHT)
         font[code].autoHint()
 
 
@@ -562,17 +569,6 @@ def lifted_piece(font, name, base):
     if len(found) != 1:
         sys.exit(f"{name}: no one piece of it is {base} moved up")
     return found[0], rest
-
-
-def offset(outline, overlap, pen):
-    """The outline grown by `pen`: stroked, the stroke's inner edge dropped, and united with
-    the outline. `overlap` is how the stroke removes its own overlaps first, if at all."""
-    layer = outline.dup()
-    layer.stroke("elliptical", *pen, "round", "round", removeinternal=True,
-                 removeoverlap=overlap)
-    layer += outline.dup()  # removeOverlap() would change the outline's own contours
-    layer.removeOverlap()
-    return layer
 
 
 def notches_filled(layer, outline):
@@ -768,7 +764,7 @@ def emboldened(name, outline, scratch, pen, outward=False):
         outline = ring_apart(outline, pen[0])
     cuts = cut_ends(name, outline)
     for overlap in ("layer", "none"):
-        layer = offset(outline, overlap, pen)
+        layer = geo.offset(outline, pen, overlap)
         if name in PLUGGED:
             layer = plugged(layer, pen)
         layer = notches_filled(layer, outline)

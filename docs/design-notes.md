@@ -42,25 +42,27 @@ them. The exceptions:
   ring).
 - ① … ⑳ ⓪ are one cell wide, as Monaspace's are, the only reference's with them: a fallback
   font's are two cells wide, and Ghostty draws those at full size before a space and shrunk
-  into one cell before anything else. The ring is ●'s outline 570 across, the widest a
-  symbol may be, with a stroke of 46, ◦'s (Monaspace's ring is 0.47 of its stem). The figures
-  are the small figures of the superscripts at 0.82 of their height, 270: 0.47 of the ring's
-  height, Monaspace's share, where the small figures whole (0.58) read as large as a CJK
-  fallback font's. Their level strokes thin to 41 with the height and their stems stay 54.
-  The zero has no dot: no O stands beside it in a ring, and the dot
-  filled the narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its
-  ring. The black
-  ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same figures
-  cut out where they stand, as Monaspace's ❶ carries its ①'s figure.
-  - **Pairs.** The 1 of ⑩ … ⑲ has no foot and is 101 wide beside 178 to 188, as Monaspace's
-    is 103 beside 173 to 190. With a foot it took 165, half the pair, and the ten numbers
-    looked alike at 12–16 px: over all pairs, the share of ink two of them have in common at
-    14 px was 0.90 and is about 0.87 (Monaspace 0.88). ⑪ is narrower than the others, as
-    Monaspace's is. ⑳ has two wide figures, each at 0.80, and keeps 29 from the ring.
+  into one cell before anything else. The ring is ●'s outline 570 across, the widest a symbol
+  may be, and as tall as O, 694, with a stroke of 42, Monaspace's 0.47 of the stem. The figures
+  are the small figures of the superscripts 1.3 as wide and 1.25 as tall, 410: 0.59 of the
+  ring's height. The zero has no dot: no O stands beside it in a ring, and the dot filled the
+  narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its ring.
+  - **Taller than wide.** Picked by the user on proof (2026-12-26), where Monaspace's ring is
+    round. A round one with its figures at Monaspace's 0.47 of it, 270 tall, was drawn first: at
+    13 pt on a Retina screen the figures stood 7 px tall and ❸ was a grey disc, as Monaspace's
+    is. In a round ring they could grow to 0.65, and the pairs then crowded it.
+  - **Black.** ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same
+    figures cut out of it, 18 heavier. A screen spreads the light round a dark figure, so cut at
+    the white one's weight it read thinner on a dark background. A pair's two move apart as far.
+    The bold cuts them 8 heavier: its figures are heavier already, and more shut their counters.
+  - **Pairs.** The 1 of ⑩ … ⑲ has no foot and is 104 wide beside 186 to 196, as Monaspace's
+    is 103 beside 173 to 190. With a foot it took half the pair, and the ten numbers looked
+    alike at 12–16 px. ⑪ is narrower than the others, as Monaspace's is. ⑳ has two wide
+    figures, 165 each, and keeps 25 from the ring (Monaspace's 24).
   - **Bold.** The ring stays and the figures grow by the small figures' pen, picked by the
-    user on proof (2026-12-25): unchanged, ① read thin beside bold text. A ring grown inward
-    too, as Monaspace Bold's, left ⑫ 22 and ⑳ 10 from it, under Monaspace's 24. ⑳'s figures
-    narrow by 5% to keep 24. The black ones are cut again from the grown figures, and ⓘ's i
+    user on proof (2026-12-25): unchanged, ① read thin beside bold text. The pen is scaled as
+    the figures are, so they grow as much bolder as ¹ does. ⑳'s figures narrow by 10% to keep 24
+    from the ring. The black ones are cut again from the grown figures, and ⓘ's i
     grows with ①.
 - The status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ stand on the math axis, with ○ ✶ →; the user picked them on
   proof (2026-12-25). Monaspace is the one reference with most of them; none has ⌕ or ⓘ.
@@ -71,7 +73,7 @@ them. The exceptions:
   - ⊘ is ○ with a slash of the hyphen's 78 inside it. A slash of ○'s own 97 left 143 of white
     on each side, under Monaspace Bold's 147; 78 leaves 151. ∅'s slash runs past its ring.
   - ⌕ has its handle at the lower left, as Unicode's chart, Menlo and Apple Symbols draw it.
-  - ⓘ is ①'s ring over the small i at 0.95. ⊙'s heavier ring filled in round it at 14 px.
+  - ⓘ is ①'s ring over the small i at 1.25. ⊙'s heavier ring filled in round it at 14 px.
   - ✱ is three crossed strokes with one upright, where `*` lies on its side, so the two read
     apart by more than weight. It carries 1.28 times the ink of `*`.
 - The math signs of `tools/add_math.py` are 336, built from few parts so a family reads as one.

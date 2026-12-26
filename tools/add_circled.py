@@ -9,12 +9,12 @@ font's ③ is two cells wide, and Ghostty shrinks it into one unless a space fol
 
 A white one is a reference to one ring and to its figures:
 
-- The ring (circle.figure) is ●'s outline as wide as a symbol may be, 570, with the same
-  outline inside it for the counter, so its stroke is even and as light as ◦'s. It stands on
-  the middle of the capitals, as © does.
-- A figure (one.circled …) is the small figure of the superscripts made FIGURE_HEIGHT as
-  tall, so it is as tall in its ring as Monaspace's, the only reference's with them. It keeps
-  the small figure's width and centres on the cell, and every figure stands on one row.
+- The ring (circle.figure) is ●'s outline as wide as a symbol may be, 570, and as tall as O,
+  with the same outline inside it for the counter, so its stroke is even. It stands on the
+  middle of the capitals, as © does. Round, as Monaspace's is, the only reference's with them,
+  it left the figures too little room to read at 13 pt.
+- A figure (one.circled …) is the small figure of the superscripts made FIGURE_WIDTH as wide
+  and FIGURE_HEIGHT as tall. It centres on the cell, and every figure stands on one row.
 - The zero (zero.circled) is the small zero without its dot: in a ring no O stands beside it,
   and the dot would fill the narrowed zero of ⑩ ⑳.
 - Two figures are each narrowed, stand apart, and are centred as a pair. The 1s of
@@ -22,8 +22,7 @@ A white one is a reference to one ring and to its figures:
   figure, and the ten numbers look alike at text sizes.
 
 A black one is its white one filled: the ring's outer outline, with the white one's figures
-cut out of it where they stand, as Monaspace's ❶ carries its ①'s figure. A hole can't be a
-reference, so each is an outline.
+cut out of it BLACK_WEIGHT heavier. A hole can't be a reference, so each is an outline.
 
 ⓘ is the ring over a component of its own (i.circled), the small i of the superscripts at
 LETTER_SCALE: ⁱ grows in the bold and slants in the italic, and ⓘ does neither.
@@ -54,34 +53,42 @@ COMPONENTS = (RING_NAME, *FIGURE_NAMES, FOOTLESS_NAME, LETTER_NAME)
 
 DISC = 0x25CF
 CX = ADVANCE / 2
-DIAMETER = ADVANCE - 2 * SYMBOL_SIDE  # 0.95 of the cell; Monaspace's ring takes 0.97 of its own
-# The ring's stroke: ◦'s, about half a stem. Monaspace's ring is 0.47 of its stem, and its
-# circled figures' strokes are 0.43 to 0.54 of it.
-RING = 46
-# The figures' height over the small figures': 270, 0.47 of the ring's height, as Monaspace's
-# are (287 in 606). The small figures whole, 0.58, are the size a CJK fallback font draws.
-FIGURE_HEIGHT = 0.82
-LETTER_SCALE = 0.95  # ⓘ's i, taller than the figures: its dot needs the height
-# How wide each of two figures is over one alone, and the white between their boxes. ⑩ … ⑲:
-# the 1 is 101 wide beside 178 to 188, as Monaspace's is 103 beside 173 to 190, and the pair
-# keeps 48 or more from the ring, room the bold's figures grow into. ⑳: two wide figures, which
-# keep 29 (Monaspace's 24). Monaspace's figures stand 33 (⑳) to 58 (⑪) apart at our cell.
-ONE_WIDTH, SECOND_WIDTH, TEEN_GAP = 0.81, 0.86, 40
-TWENTY_WIDTH, TWENTY_GAP = 0.80, 33
+WIDTH = ADVANCE - 2 * SYMBOL_SIDE  # 0.95 of the cell; Monaspace's ring takes 0.97 of its own
+RING = 42  # the ring's stroke, 0.47 of the stem, as Monaspace's is
+# The figures over the small figures: 410 tall, 0.59 of the ring's height, where Monaspace's are
+# 0.47 of theirs. At that share ❸ was a grey disc at 13 pt on a Retina screen.
+FIGURE_WIDTH, FIGURE_HEIGHT = 1.3, 1.25
+LETTER_SCALE = 1.25  # ⓘ's i
+# How wide the 1 of ⑩ … ⑲ is over the small 1, the figure after it and each of ⑳'s over one
+# alone, and the white between a pair's boxes: as wide as the ring leaves room for, once the
+# bold's have grown.
+ONE_WIDTH, SECOND_WIDTH, TEEN_GAP = 0.83, 0.69, 34
+TWENTY_WIDTH, TWENTY_GAP = 0.6, 25
+# {component: (width, height)} over the small figure or letter it is drawn from. The bold's pen
+# grows with it (make_bold.py).
+SCALES = {**dict.fromkeys(FIGURE_NAMES, (FIGURE_WIDTH, FIGURE_HEIGHT)),
+          FOOTLESS_NAME: (ONE_WIDTH, FIGURE_HEIGHT), LETTER_NAME: (LETTER_SCALE, LETTER_SCALE)}
+# How much heavier a black one's figures are cut than its white one's are drawn. A screen
+# spreads the light round a dark figure, so on a dark background ❸'s read thinner than ③'s.
+BLACK_WEIGHT = 18
 FOOT = 100  # the small 1's stem is cut at this height, clear of its foot, and drawn down again
 
 
 def ring(font):
-    """●'s outline DIAMETER across, with the same outline RING further in as its counter."""
+    """●'s outline WIDTH across and as tall as O, with the same outline RING further in as its
+    counter."""
     disc = measure.ink(font, DISC)
     x0, y0, x1, y1 = disc.boundingBox()
-
-    def across(diameter):
-        return geo.transformed(disc, psMat.scale(diameter / (x1 - x0), diameter / (y1 - y0)))
-
+    _, foot, _, top = font["O"].boundingBox()
     _, _, _, cap = font["H"].boundingBox()
-    out = geo.centred(across(DIAMETER), CX, cap / 2)
-    out += geo.holes(geo.centred(across(DIAMETER - 2 * RING), CX, cap / 2))
+
+    def inset(by):
+        return geo.centred(geo.transformed(disc, psMat.scale((WIDTH - 2 * by) / (x1 - x0),
+                                                             (top - foot - 2 * by) / (y1 - y0))),
+                           CX, cap / 2)
+
+    out = inset(0)
+    out += geo.holes(inset(RING))
     return geo.cleanup(out)
 
 
@@ -91,20 +98,19 @@ def plain_zero(font):
 
 
 def footless_one(font):
-    """The small 1 without its foot, ONE_WIDTH as wide: its stem runs down to a round end where
-    the foot stood. Drawn at its width, as the TTF would bake a narrowed reference into each
-    number and leave this component unused."""
+    """The small 1 without its foot: its stem runs down to a round end where the foot stood. The
+    component is drawn at its width in the numbers, as the TTF would bake a narrowed reference
+    into each of them and leave it unused."""
     one = measure.ink(font, "one.small")
     _, y0, _, _ = one.boundingBox()
     [(x0, x1)] = measure.spans_at_y(one, FOOT)
     x, stem = (x0 + x1) / 2, x1 - x0
-    whole = geo.union(geo.trim(one, y0=FOOT - 10), geo.line((x, FOOT), (x, y0 + stem / 2), stem))
-    return geo.transformed(whole, psMat.scale(ONE_WIDTH, 1))
+    return geo.union(geo.trim(one, y0=FOOT - 10), geo.line((x, FOOT), (x, y0 + stem / 2), stem))
 
 
 def figures(font, cy):
-    """{component name: outline}: each small figure FIGURE_HEIGHT as tall, its ink centred on
-    the cell, all on one row: the zero's middle stands at `cy`."""
+    """{component name: outline}: each small figure at its SCALES, its ink centred on the cell,
+    all on one row: the zero's middle stands at `cy`."""
     small = {name: measure.ink(font, f"{figure}.small")
              for name, figure in zip(FIGURE_NAMES, FIGURES)}
     small[FIGURE_NAMES[0]] = plain_zero(font)
@@ -112,9 +118,9 @@ def figures(font, cy):
     _, y0, _, y1 = small[FIGURE_NAMES[0]].boundingBox()
     out = {}
     for name, layer in small.items():
-        low = geo.transformed(layer, psMat.scale(1, FIGURE_HEIGHT))
-        x0, _, x1, _ = low.boundingBox()
-        out[name] = geo.cleanup(geo.moved(low, round(CX - (x0 + x1) / 2),
+        tall = geo.transformed(layer, psMat.scale(*SCALES[name]))
+        x0, _, x1, _ = tall.boundingBox()
+        out[name] = geo.cleanup(geo.moved(tall, round(CX - (x0 + x1) / 2),
                                           round(cy - (y0 + y1) / 2 * FIGURE_HEIGHT)))
     return out
 
@@ -138,15 +144,16 @@ def circled(drawn, number):
 
 def filled(drawn, white):
     """The white circled number `white` (a Ref) as a black one: the ring filled in, with the
-    figures cut out of it where the white one places them."""
+    figures cut out of it, BLACK_WEIGHT heavier."""
     (ring_name, _), *placed = white.parts
     return geo.knocked_out(drawn[ring_name],
-                           [geo.transformed(drawn[name], matrix) for name, matrix in placed])
+                           [geo.transformed(drawn[name], matrix) for name, matrix in placed],
+                           BLACK_WEIGHT)
 
 
 def information(font, cy):
     """ⓘ and its i, centred in the ring, whose middle is at `cy`."""
-    letter = geo.transformed(measure.ink(font, "i.small"), psMat.scale(LETTER_SCALE))
+    letter = geo.transformed(measure.ink(font, "i.small"), psMat.scale(*SCALES[LETTER_NAME]))
     return {LETTER_NAME: geo.cleanup(geo.centred(letter, CX, cy)),
             INFORMATION: geo.Ref((RING_NAME, psMat.identity()), (LETTER_NAME, psMat.identity()))}
 

@@ -9,6 +9,8 @@ import sys
 import unicodedata
 import unittest
 
+import fontforge
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 # the SFD comparison
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,6 +18,7 @@ import add_circled
 import lig_geometry as geo
 import measure
 from helpers import SfdTestCase
+from make_bold import CIRCLED_BLACK_WEIGHT, PEN
 from project import ADVANCE, BOLD_SFD, ROOT, ROUNDING, SFD, SYMBOL_SIDE
 from sfd_files import rerun_differences
 
@@ -32,6 +35,11 @@ PAIR_CLEARANCE = 32
 ONE_SHARE = 0.63
 
 
+def box_area(contour):
+    x0, y0, x1, y1 = contour.boundingBox()
+    return (x1 - x0) * (y1 - y0)
+
+
 class GeneratorTest(unittest.TestCase):
     def test_rerunning_changes_nothing(self):
         # Fails when the generator changed without a rerun, or a circled figure is missing or
@@ -40,6 +48,9 @@ class GeneratorTest(unittest.TestCase):
 
 
 class CircledTest(SfdTestCase):
+    o_growth = ROUNDING
+    black_weight = add_circled.BLACK_WEIGHT
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -50,6 +61,15 @@ class CircledTest(SfdTestCase):
         return [geo.transformed(measure.ink(self.font, name), matrix)
                 for name, matrix, *_ in self.font[code].references
                 if name != add_circled.RING_NAME]
+
+    def black(self, code):
+        """(the disc, [the figures cut out of it, as ink, left to right]) of a black number."""
+        disc, *rest = sorted(self.font[code].foreground, key=lambda c: -box_area(c))
+        rim, cut = fontforge.layer(), fontforge.layer()
+        rim += disc
+        for contour in rest:
+            cut += contour
+        return rim, sorted(measure.pieces(geo.holes(cut)), key=lambda p: p.boundingBox()[0])
 
     def test_each_is_the_ring_over_its_numbers_figures(self):
         # The number is Unicode's, not the generator's table: ⑫ shows a one and a two.
@@ -66,6 +86,24 @@ class CircledTest(SfdTestCase):
                                  [add_circled.RING_NAME, *names])
                 lefts = [layer.boundingBox()[0] for layer in self.figures(code)]
                 self.assertEqual(lefts, sorted(lefts))
+
+    def test_figures_are_at_least_as_tall_as_the_superscripts(self):
+        # Lower, they fill in at text sizes: at 0.82 of the small figures' height, Monaspace's
+        # share of its ring, ❸ was a grey disc at 13 pt on a Retina screen (2026-12-26).
+        def height(name):
+            _, y0, _, y1 = measure.ink(self.font, name).boundingBox()
+            return y1 - y0
+        low = {name: (height(name), height(small))
+               for name, figure in zip(add_circled.FIGURE_NAMES, add_circled.FIGURES)
+               if height(name) < height(small := f"{figure}.small")}
+        self.assertEqual(low, {})
+
+    def test_the_ring_stands_as_tall_as_o(self):
+        # It fills the cell's width, so only its height is left to give the figures room.
+        def rows(name):
+            _, y0, _, y1 = measure.ink(self.font, name).boundingBox()
+            return y1 - y0
+        self.assertAlmostEqual(rows(add_circled.RING_NAME), rows("O"), delta=self.o_growth)
 
     def test_figures_keep_clear_of_the_ring(self):
         close = {}
@@ -108,24 +146,42 @@ class CircledTest(SfdTestCase):
         self.assertEqual(rows, {(1, 0)})
 
     def test_a_black_one_is_its_white_one_filled(self):
-        # The ring filled in, with the white one's figures cut out where they stand, so a
-        # black number keeps every clearance its white one does. The number is Unicode's.
+        # The ring filled in, with the white one's figures cut out of it, heavier. The number
+        # is Unicode's.
         white = {unicodedata.numeric(chr(code)): code for code in add_circled.WHITE}
         self.assertEqual({unicodedata.numeric(chr(code)) for code in add_circled.BLACK},
                          set(white))
+        disc = geo.outer(self.ring)
         for code in add_circled.BLACK:
-            expected = geo.outer(self.ring)
-            for layer in self.figures(white[unicodedata.numeric(chr(code))]):
-                expected += geo.holes(layer)
+            figures = self.figures(white[unicodedata.numeric(chr(code))])
             with self.subTest(char=chr(code)):
-                glyph = self.font[code]
-                self.assertEqual(glyph.references, ())
-                # A narrowed figure's points round to whole units in the black one.
-                self.assertLessEqual(measure.outline_distance(glyph.foreground, expected),
-                                     ROUNDING)
-                # Holes, not ink laid over ink: each contour runs as the expected one does.
-                self.assertEqual(sorted(bool(c.isClockwise()) for c in glyph.foreground),
-                                 sorted(bool(c.isClockwise()) for c in expected))
+                self.assertEqual(self.font[code].references, ())
+                rim, cut = self.black(code)
+                self.assertLessEqual(measure.outline_distance(rim, disc), ROUNDING)
+                self.assertEqual(len(cut), len(figures))
+                for hole, figure in zip(cut, figures):
+                    # The figure lies in its hole, which is half the added weight wider on each
+                    # side; a pair's move apart by as much.
+                    dx = measure.ink_center(hole) - measure.ink_center(figure)
+                    self.assertLessEqual(abs(dx), self.black_weight / 2 + ROUNDING)
+                    figure = geo.moved(figure, dx, 0)
+                    self.assertGreater(measure.covered(figure, hole), 0.99)
+                    for outer, inner in zip(hole.boundingBox(), figure.boundingBox()):
+                        self.assertLessEqual(abs(outer - inner),
+                                             self.black_weight / 2 + ROUNDING)
+                    # A screen spreads the light round a dark figure: cut as thin as the white
+                    # one's stroke, it reads thinner.
+                    self.assertGreater(measure.area(hole), measure.area(figure))
+
+    def test_a_black_ones_figures_keep_their_white(self):
+        close = {}
+        for code in add_circled.BLACK:
+            rim, cut = self.black(code)
+            if min(measure.gap(hole, rim) for hole in cut) < RING_CLEARANCE:
+                close[chr(code)] = "rim"
+            if len(cut) == 2 and measure.gap(*cut) < PAIR_CLEARANCE:
+                close[chr(code)] = "pair"
+        self.assertEqual(close, {})
 
     def test_two_side_by_side_do_not_touch(self):
         # The ring keeps a symbol's side room, so two circled numbers in a row stay apart.
@@ -136,6 +192,8 @@ class CircledTest(SfdTestCase):
 
 class BoldCircledTest(CircledTest):
     sfd = BOLD_SFD
+    o_growth = PEN[1] + ROUNDING  # the bold keeps the regular's ring, and the pen grows O
+    black_weight = CIRCLED_BLACK_WEIGHT
 
 
 if __name__ == "__main__":
