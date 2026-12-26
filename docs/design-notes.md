@@ -74,7 +74,7 @@ them. The exceptions:
   - ⓘ is ①'s ring over the small i at 0.95. ⊙'s heavier ring filled in round it at 14 px.
   - ✱ is three crossed strokes with one upright, where `*` lies on its side, so the two read
     apart by more than weight. It carries 1.28 times the ink of `*`.
-- The math signs of `tools/add_math.py` are 335, built from few parts so a family reads as one.
+- The math signs of `tools/add_math.py` are 336, built from few parts so a family reads as one.
   Fira Code has 73 of them, Maple Mono 8 nearly all; both were compared sign by sign.
   - They stand on the math axis in the width of `=` and `+` (429 to 463), with strokes of 75 to
     84. Where three or more strokes share a height or a width they thin to 50 to 70.
@@ -95,6 +95,8 @@ them. The exceptions:
     every extension is │; { and } share ⎪, so theirs have to. Menlo and STIX Two Math put the
     round and square ones near the side, as in [ (tried and not taken). The bold keeps them as
     drawn and the italic upright, like box drawing.
+  - ‾ is ─ moved up over the letters, at Maple Mono's height, so the row SymPy puts at the foot of
+    a sum joins. Monaspace's stands at the top of the line.
   - ℂ … ℤ take a stroke of 50 with 55 of white in the doubled one, as Monaspace draws them light.
   - The bold grows them by the pen, but the crowded ones by 0.4 of it (`CROWDED` in
     `make_bold.py`): Maple Mono 8's bold draws most of those as its regular does. The signs in ○

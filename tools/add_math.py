@@ -44,6 +44,7 @@ BIG = (-172, 670)      # the foot and top of ∑ and ∏
 TALL = (-145, 800)     # and of [ ]
 CAP = 668
 DOT = 108        # ⋯'s dots
+OVERLINE = 790   # ‾'s middle, over the letters, as high as Maple Mono's
 
 
 def path(start, *steps, closed=False):
@@ -588,6 +589,7 @@ def singles(p):
     out["⋰"] = merged(*(p.dot(CX + d, AXIS + d, 112) for d in (-175, 0, 175)))
     out["⋱"] = merged(*(p.dot(CX + d, AXIS - d, 112) for d in (-175, 0, 175)))
     out["⋆"] = scaled(p.ink("★"), 0.62)
+    out["‾"] = p.ref("─", psMat.translate(0, OVERLINE - AXIS))
     out["⋄"] = closed([(CX - 130, AXIS), (CX, AXIS + 130), (CX + 130, AXIS), (CX, AXIS - 130)], 76)
     # Roots carry a small figure in the hook of √.
     root = p.ink("√")
@@ -860,7 +862,7 @@ def build(font):
 OWN_ELSEWHERE = "∀∂∃∄∅∆∇∏∑−∙√∞∫∴≈≠≡≤≥⊘⊙⊶⊷⋮⋯"
 CODES = tuple(sorted({*range(0x2200, 0x2300)} - {*map(ord, OWN_ELSEWHERE)} | {*map(ord,
     "ℂℍℕℙℚℝℤ⅀ℵ℘℧ϑϕϖϰϱϵ⌈⌉⌊⌋⟂⟅⟆⟜⟦⟧⟪⟫⟵⟶⟷⟸⟹⟺⟻⟼⟽⟾⟿⨀⨁⨂⨄⨅⨆⨝⨟⨡⨯⨾⨿⩤⩥⩹⩺⩽⩾⪅⪆⪡⪢⪦⪧⪯⪰⪻⪼⫴⫷⫸⫽⫿"
-    "⦁⦂⦃⦄⦇⦈⦉⦊⧸⧹⌠⌡⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭⎮")}))
+    "⦁⦂⦃⦄⦇⦈⦉⦊⧸⧹⌠⌡⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭⎮‾")}))
 
 
 def invalid(font):

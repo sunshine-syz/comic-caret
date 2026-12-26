@@ -113,9 +113,9 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2320, 0x2322), range(0x239B, 0x2
 # alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s 503,
 # and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
-# white ! closed to a stem of 46 and a dot of 44.
+# white ! closed to a stem of 46 and a dot of 44; and ‾, which is ─ moved up.
 SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("⊕⊖⊗⊚⊛⊜⊝⊞⊟⊠⊡⨀⨁⨂")
-                | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd"))
+                | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ‾\ufffd"))
 
 # The white between the two grown figures' boxes in ⑩ … ⑲ and in ⑳, and how much narrower ⑳'s
 # are than the regular's: so far apart, no pair stands nearer the ring than Monaspace's 24.

@@ -146,6 +146,14 @@ class MathTest(SfdTestCase):
                 wrong.append(column)
         self.assertEqual(wrong, [])
 
+    def test_a_row_of_overlines_joins_over_the_letters(self):
+        # SymPy draws the foot of a sum with a row of ‾, so it runs into the next cell as ─ does.
+        left, _, right, _ = self.ink("─").boundingBox()
+        x0, low, x1, high = self.ink("‾").boundingBox()
+        self.assertEqual((x0, x1), (left, right))
+        self.assertGreater(low, self.ink("d").boundingBox()[3])
+        self.assertLessEqual(high, LINE_TOP)
+
 
 class BoldMathTest(MathTest):
     sfd = BOLD_SFD
