@@ -21,7 +21,7 @@ classify() puts every glyph of the regular in one of three sets:
 - SHARED: what is drawn as a picture, which the reference bolds keep as their regulars draw
   them (SHARED_BLOCKS, SHARED_CHARS), and .notdef, a box. Copied unchanged, then hinted again
   under the bold's zones (run_generator()'s rehint).
-- CIRCLED: the circled numbers and ⓘ. Their ring, which fills the cell, stays, and the figures
+- CIRCLED: the circled numbers and ⓘ. Their ring, which runs past the cell, stays, and the figures
   in it grow by small_pen(), scaled as they are from the superscripts, so they grow bolder
   as those do (grow_circled()).
 
@@ -123,7 +123,7 @@ SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("⊕⊖
 # are than the regular's: so far apart, no pair stands nearer the ring than Monaspace's 24.
 TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.9
 # How much heavier ❶ … ⓴'s figures are cut than ① … ⑳'s are drawn: less than the regular's 18, as
-# the grown figures are heavier than the regular's black ones already. At 20, ❽'s counter shut.
+# the grown figures are heavier already.
 CIRCLED_BLACK_WEIGHT = 8
 
 # The heavy marks, each drawn as its light glyph pushed out (docs/design-notes.md), and that

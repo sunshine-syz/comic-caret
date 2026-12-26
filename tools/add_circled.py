@@ -4,15 +4,15 @@ print before a notice.
 
 Usage: python3 tools/add_circled.py [SFD]
 
-Each is one cell wide, so a terminal draws it at one size whatever follows it: a fallback
-font's ③ is two cells wide, and Ghostty shrinks it into one unless a space follows.
+Each takes one cell, as terminals count it, and its ring runs REACH past the cell on each side.
+A fallback font's ③ is two cells wide.
 
 A white one is a reference to one ring and to its figures:
 
-- The ring (circle.figure) is ●'s outline as wide as a symbol may be, 570, and as tall as O,
-  with the same outline inside it for the counter, so its stroke is even. It stands on the
-  middle of the capitals, as © does. Round, as Monaspace's is, the only reference's with them,
-  it left the figures too little room to read at 13 pt.
+- The ring (circle.figure) is ●'s outline WIDTH by HEIGHT, with the same outline inside it for
+  the counter, so its stroke is even. It stands on the middle of the capitals, as © does. Held
+  to its cell, as Monaspace's is, the only reference's with them, it left the figures too little
+  room to read at 13 pt.
 - A figure (one.circled …) is the small figure of the superscripts made FIGURE_WIDTH as wide
   and FIGURE_HEIGHT as tall. It centres on the cell, and every figure stands on one row.
 - The zero (zero.circled) is the small zero without its dot: in a ring no O stands beside it,
@@ -35,7 +35,7 @@ import psMat
 
 import lig_geometry as geo
 import measure
-from project import ADVANCE, SYMBOL_SIDE, invalid_glyphs, run_generator
+from project import ADVANCE, invalid_glyphs, run_generator
 
 # code point -> number
 WHITE = {**{0x2460 + n - 1: n for n in range(1, 21)}, 0x24EA: 0}
@@ -53,17 +53,21 @@ COMPONENTS = (RING_NAME, *FIGURE_NAMES, FOOTLESS_NAME, LETTER_NAME)
 
 DISC = 0x25CF
 CX = ADVANCE / 2
-WIDTH = ADVANCE - 2 * SYMBOL_SIDE  # 0.95 of the cell; Monaspace's ring takes 0.97 of its own
-RING = 42  # the ring's stroke, 0.47 of the stem, as Monaspace's is
-# The figures over the small figures: 410 tall, 0.59 of the ring's height, where Monaspace's are
-# 0.47 of theirs. At that share ❸ was a grey disc at 13 pt on a Retina screen.
-FIGURE_WIDTH, FIGURE_HEIGHT = 1.3, 1.25
-LETTER_SCALE = 1.25  # ⓘ's i
+# How far the ring runs into the cell on each side. Inside its own cell the figures stay too
+# small to read easily, so the circled numbers are an exception to the cell. Ghostty draws them
+# whole before a space and fits them into one cell anywhere else, where the figures are still as
+# large as in the widest ring that keeps to the cell.
+REACH = 70
+WIDTH, HEIGHT = ADVANCE + 2 * REACH, 800
+RING = 44  # the ring's stroke, about half the stem, as Monaspace's is
+# The figures over the small figures: 510 tall, a little over x.
+FIGURE_WIDTH, FIGURE_HEIGHT = 1.68, 1.55
+LETTER_SCALE = 1.55  # ⓘ's i
 # How wide the 1 of ⑩ … ⑲ is over the small 1, the figure after it and each of ⑳'s over one
 # alone, and the white between a pair's boxes: as wide as the ring leaves room for, once the
 # bold's have grown.
-ONE_WIDTH, SECOND_WIDTH, TEEN_GAP = 0.83, 0.69, 34
-TWENTY_WIDTH, TWENTY_GAP = 0.6, 25
+ONE_WIDTH, SECOND_WIDTH, TEEN_GAP = 1.02, 0.667, 40
+TWENTY_WIDTH, TWENTY_GAP = 0.595, 28
 # {component: (width, height)} over the small figure or letter it is drawn from. The bold's pen
 # grows with it (make_bold.py).
 SCALES = {**dict.fromkeys(FIGURE_NAMES, (FIGURE_WIDTH, FIGURE_HEIGHT)),
@@ -75,16 +79,14 @@ FOOT = 100  # the small 1's stem is cut at this height, clear of its foot, and d
 
 
 def ring(font):
-    """●'s outline WIDTH across and as tall as O, with the same outline RING further in as its
-    counter."""
+    """●'s outline made WIDTH by HEIGHT, with the same outline RING further in as its counter."""
     disc = measure.ink(font, DISC)
     x0, y0, x1, y1 = disc.boundingBox()
-    _, foot, _, top = font["O"].boundingBox()
     _, _, _, cap = font["H"].boundingBox()
 
     def inset(by):
         return geo.centred(geo.transformed(disc, psMat.scale((WIDTH - 2 * by) / (x1 - x0),
-                                                             (top - foot - 2 * by) / (y1 - y0))),
+                                                             (HEIGHT - 2 * by) / (y1 - y0))),
                            CX, cap / 2)
 
     out = inset(0)

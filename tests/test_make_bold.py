@@ -161,7 +161,7 @@ class BoldTest(unittest.TestCase):
         self.assertEqual(changed, [])
 
     def test_circled_figures_grow_as_the_small_figures_do(self):
-        # So ① reads beside bold text as ¹ does; the ring, which fills the cell, stays.
+        # So ① reads beside bold text as ¹ does; the ring, which runs past the cell, stays.
         self.assertEqual(outline(self.bold[RING_NAME].foreground),
                          outline(self.regular[RING_NAME].foreground))
 

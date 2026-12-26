@@ -40,30 +40,34 @@ them. The exceptions:
   ◆ at 0.38 inside, 49 clear of the ring: over twice `SYMBOL_SIDE`, under ◉'s 70, as ◇'s ring
   leaves less room than ○'s (Maple Mono's ◈, the only reference's, keeps 64 in a lighter
   ring).
-- ① … ⑳ ⓪ are one cell wide, as Monaspace's are, the only reference's with them: a fallback
-  font's are two cells wide, and Ghostty draws those at full size before a space and shrunk
-  into one cell before anything else. The ring is ●'s outline 570 across, the widest a symbol
-  may be, and as tall as O, 694, with a stroke of 42, Monaspace's 0.47 of the stem. The figures
-  are the small figures of the superscripts 1.3 as wide and 1.25 as tall, 410: 0.59 of the
-  ring's height. The zero has no dot: no O stands beside it in a ring, and the dot filled the
-  narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its ring.
-  - **Taller than wide.** Picked by the user on proof (2026-12-26), where Monaspace's ring is
-    round. A round one with its figures at Monaspace's 0.47 of it, 270 tall, was drawn first: at
-    13 pt on a Retina screen the figures stood 7 px tall and ❸ was a grey disc, as Monaspace's
-    is. In a round ring they could grow to 0.65, and the pairs then crowded it.
+- ① … ⑳ ⓪ take one cell, as terminals count them, and their ring runs 70 past it on each side:
+  the user's exception to the cell (2026-12-26). The ring is ●'s outline 740 by 800 with a stroke
+  of 44, and stands on the middle of the capitals. The figures are the small figures of the
+  superscripts 1.68 as wide and 1.55 as tall, about 510: a little over x. The zero has no dot: no
+  O stands beside it in a ring, and the dot filled the narrowed zero of ⑩ ⑳. The italic keeps
+  them upright, as Monaspace's keeps its ring.
+  - **Past the cell.** Three rings were drawn and tried in the user's terminal, at 12.5 pt on a
+    Retina screen. Monaspace's, the only reference's with them, is round and keeps to the cell:
+    its figures, 270 tall, stood 7 px and ❸ was a grey disc. As tall as O, 570 by 694, the
+    figures were 410. The user picked this one, the largest, after a trial.
+  - **Two sizes in Ghostty.** It draws a symbol whole before a space and fits it into one cell
+    before anything else or after another symbol, so ③ in `③,` is 0.81 of ③ in `③ `. Its figure
+    is then 410, as in the ring that kept to the cell. A fallback font's ③, two cells wide, does
+    the same. Elsewhere the ring runs into the neighbours' cells: it keeps clear of the
+    punctuation beside it, and touches m, w and the other wide letters, and the next ring in ①②.
   - **Black.** ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same
     figures cut out of it, 18 heavier. A screen spreads the light round a dark figure, so cut at
     the white one's weight it read thinner on a dark background. A pair's two move apart as far.
-    The bold cuts them 8 heavier: its figures are heavier already, and more shut their counters.
-  - **Pairs.** The 1 of ⑩ … ⑲ has no foot and is 104 wide beside 186 to 196, as Monaspace's
-    is 103 beside 173 to 190. With a foot it took half the pair, and the ten numbers looked
-    alike at 12–16 px. ⑪ is narrower than the others, as Monaspace's is. ⑳ has two wide
-    figures, 165 each, and keeps 25 from the ring (Monaspace's 24).
+    The bold cuts them 8 heavier: its figures are heavier already.
+  - **Pairs.** The 1 of ⑩ … ⑲ has no foot and is 128 wide beside 231 to 245. With a foot it took
+    half the pair, and the ten numbers looked alike at 12–16 px. ⑪ is narrower than the others,
+    as Monaspace's is. ⑳ has two wide figures, 212 each, and keeps 32 from the ring (Monaspace's
+    24).
   - **Bold.** The ring stays and the figures grow by the small figures' pen, picked by the
     user on proof (2026-12-25): unchanged, ① read thin beside bold text. The pen is scaled as
-    the figures are, so they grow as much bolder as ¹ does. ⑳'s figures narrow by 10% to keep 24
-    from the ring. The black ones are cut again from the grown figures, and ⓘ's i
-    grows with ①.
+    the figures are, so they grow as much bolder as ¹ does. ⑳'s figures narrow by 10% to keep
+    clear of the ring. The black ones are cut again from the grown figures, and ⓘ's i grows with
+    ①.
 - The status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ stand on the math axis, with ○ ✶ →; the user picked them on
   proof (2026-12-25). Monaspace is the one reference with most of them; none has ⌕ or ⓘ.
   - ✦ has straight sides that bend in at the waist, as full as Monaspace's: with curved
@@ -73,7 +77,7 @@ them. The exceptions:
   - ⊘ is ○ with a slash of the hyphen's 78 inside it. A slash of ○'s own 97 left 143 of white
     on each side, under Monaspace Bold's 147; 78 leaves 151. ∅'s slash runs past its ring.
   - ⌕ has its handle at the lower left, as Unicode's chart, Menlo and Apple Symbols draw it.
-  - ⓘ is ①'s ring over the small i at 1.25. ⊙'s heavier ring filled in round it at 14 px.
+  - ⓘ is ①'s ring over the small i at 1.55. ⊙'s heavier ring filled in round it at 14 px.
   - ✱ is three crossed strokes with one upright, where `*` lies on its side, so the two read
     apart by more than weight. It carries 1.28 times the ink of `*`.
 - The math signs of `tools/add_math.py` are 336, built from few parts so a family reads as one.

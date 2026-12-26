@@ -139,7 +139,8 @@ a picture, such as a shape or a status mark, goes in the upright set. Then `./bu
   Reuse an existing stroke where one fits; move and shorten strokes rather than scaling them.
 - Never make a counter narrower than the narrowest reference's, compared at the same letter
   height, and bring no symbol closer to the cell's edges than `project.SYMBOL_SIDE` (15), so
-  two side by side don't touch.
+  two side by side don't touch. The circled numbers alone run past the cell on purpose
+  (`add_circled.REACH`): inside it their figures are too small to read.
 - Keep ink inside the line box. Only a letter's marks may pass it, as in Fira Code, Intel One
   Mono and Monaspace Neon; the letter itself stays inside. GDI apps and terminals that clip to
   the cell cut off what passes. Box drawing and block elements run past it on purpose, under

@@ -181,8 +181,9 @@ class CoverageTest(SfdTestCase):
 
     def test_symbols_stay_clear_of_their_neighbours(self):
         # SYMBOL_SIDE inside the cell, so two side by side keep twice that between them: a seam
-        # at 16 px, as in Fira Code. ‾ joins the next one instead (test_add_math.py).
-        for char in SYMBOLS.replace("‾", ""):
+        # at 16 px, as in Fira Code. ‾ joins the next one instead (test_add_math.py), and ⓘ has
+        # the ring of ①, which runs past the cell on purpose (test_add_circled.py).
+        for char in sorted(set(SYMBOLS) - set("‾ⓘ")):
             with self.subTest(symbol=char):
                 x0, _, x1, _ = self.font[ord(char)].boundingBox()
                 self.assertGreaterEqual(min(x0, ADVANCE - x1), SYMBOL_SIDE)

@@ -20,6 +20,7 @@ import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
+import add_circled
 import lig_geometry as geo
 import make_italic
 from helpers import SfdTestCase
@@ -62,10 +63,13 @@ DCARON_OVERHANG = round(104 * ADVANCE / 614) + WOBBLE
 TONOS_OVERHANG = round(245 * ADVANCE / 1200)
 TONOS_CAPITALS = ("Epsilontonos", "Etatonos", "Iotatonos", "Omicrontonos", "Upsilontonos",
                   "Omegatonos")
-# The solid Powerline separators run CELL_REACH into the cell of the segment they end.
+# The solid Powerline separators run CELL_REACH into the cell of the segment they end. The
+# circled numbers and ⓘ run add_circled.REACH into both cells beside them, the user's exception
+# (2026-12-26): inside one cell their figures are too small to read easily.
 INK_OUTSIDE_CELL = {"dcaron": DCARON_OVERHANG, "uni23AF": OVERLAP,
                     **dict.fromkeys(TONOS_CAPITALS, TONOS_OVERHANG),
-                    **dict.fromkeys(("uniE0B0", "uniE0B2"), CELL_REACH)}
+                    **dict.fromkeys(("uniE0B0", "uniE0B2"), CELL_REACH),
+                    **{f"uni{code:04X}": add_circled.REACH for code in add_circled.CODES}}
 # The bold's tonos moves left, clear of the heavier capital, as far as the furthest reference
 # bold's goes: Fira Code Bold's Ύ, 425 of its 1200 cell, at our advance (Maple Mono Bold's 153).
 BOLD_TONOS_OVERHANG = round(425 * ADVANCE / 1200)

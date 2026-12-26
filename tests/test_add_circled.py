@@ -18,7 +18,7 @@ import add_circled
 import lig_geometry as geo
 import measure
 from helpers import SfdTestCase
-from make_bold import CIRCLED_BLACK_WEIGHT, PEN
+from make_bold import CIRCLED_BLACK_WEIGHT
 from project import ADVANCE, BOLD_SFD, ROOT, ROUNDING, SFD, SYMBOL_SIDE
 from sfd_files import rerun_differences
 
@@ -48,7 +48,6 @@ class GeneratorTest(unittest.TestCase):
 
 
 class CircledTest(SfdTestCase):
-    o_growth = ROUNDING
     black_weight = add_circled.BLACK_WEIGHT
 
     @classmethod
@@ -87,23 +86,15 @@ class CircledTest(SfdTestCase):
                 lefts = [layer.boundingBox()[0] for layer in self.figures(code)]
                 self.assertEqual(lefts, sorted(lefts))
 
-    def test_figures_are_at_least_as_tall_as_the_superscripts(self):
-        # Lower, they fill in at text sizes: at 0.82 of the small figures' height, Monaspace's
-        # share of its ring, ❸ was a grey disc at 13 pt on a Retina screen (2026-12-26).
+    def test_figures_are_at_least_as_tall_as_x(self):
+        # Lower, they fill in at text sizes: at Monaspace's share of its ring, ❸ was a grey disc
+        # at 13 pt on a Retina screen (2026-12-26).
         def height(name):
             _, y0, _, y1 = measure.ink(self.font, name).boundingBox()
             return y1 - y0
-        low = {name: (height(name), height(small))
-               for name, figure in zip(add_circled.FIGURE_NAMES, add_circled.FIGURES)
-               if height(name) < height(small := f"{figure}.small")}
+        low = {name: height(name) for name in add_circled.FIGURE_NAMES
+               if height(name) < height("x")}
         self.assertEqual(low, {})
-
-    def test_the_ring_stands_as_tall_as_o(self):
-        # It fills the cell's width, so only its height is left to give the figures room.
-        def rows(name):
-            _, y0, _, y1 = measure.ink(self.font, name).boundingBox()
-            return y1 - y0
-        self.assertAlmostEqual(rows(add_circled.RING_NAME), rows("O"), delta=self.o_growth)
 
     def test_figures_keep_clear_of_the_ring(self):
         close = {}
@@ -183,16 +174,21 @@ class CircledTest(SfdTestCase):
                 close[chr(code)] = "pair"
         self.assertEqual(close, {})
 
-    def test_two_side_by_side_do_not_touch(self):
-        # The ring keeps a symbol's side room, so two circled numbers in a row stay apart.
-        x0, _, x1, _ = self.ring.boundingBox()
-        self.assertGreaterEqual(x0, SYMBOL_SIDE)
-        self.assertLessEqual(x1, ADVANCE - SYMBOL_SIDE)
+    def test_the_ring_keeps_clear_of_the_punctuation_beside_it(self):
+        # It runs into both neighbours' cells where an app doesn't fit it into its own, as
+        # Ghostty does: in ③, (③) and ③: it still touches nothing.
+        disc = geo.outer(self.ring)
+        close = {}
+        for chars, dx in ((",.:;)]}", ADVANCE), ("([{", -ADVANCE)):
+            for char in chars:
+                beside = geo.moved(measure.ink(self.font, ord(char)), dx, 0)
+                if (white := measure.gap(beside, disc)) < 2 * SYMBOL_SIDE:
+                    close[char] = round(white)
+        self.assertEqual(close, {})
 
 
 class BoldCircledTest(CircledTest):
     sfd = BOLD_SFD
-    o_growth = PEN[1] + ROUNDING  # the bold keeps the regular's ring, and the pen grows O
     black_weight = CIRCLED_BLACK_WEIGHT
 
 
