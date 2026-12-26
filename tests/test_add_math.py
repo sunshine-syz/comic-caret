@@ -17,7 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_math
 import measure
 from helpers import SfdTestCase
-from project import ADVANCE, AXIS, BOLD_SFD, ROOT, SFD, WOBBLE
+from project import ADVANCE, AXIS, BOLD_SFD, LINE_BOTTOM, LINE_TOP, ROOT, SFD, WOBBLE
 from sfd_files import rerun_differences
 
 GENERATOR = ROOT / "tools" / "add_math.py"
@@ -28,6 +28,8 @@ OFF_AXIS = frozenset("∀∂∃∄∆∇∏∑√∫∴∐∖∔∸≏≐≗≘�
 # Sign -> the one it negates, where Unicode gives the pair no decomposition.
 NEGATED = {"≨": "≦", "≩": "≧", "⊊": "⊆", "⊋": "⊇", "⋤": "⊑", "⋥": "⊒", "⋦": "≲", "⋧": "≳",
            "⋨": "≾", "⋩": "≿", "≆": "≅", "⊬": "⊢", "⊭": "⊨", "⊮": "⊩", "⊯": "⊫"}
+# The tall brackets and the integral, each from its top piece down.
+TALL = ("⎛⎜⎝", "⎞⎟⎠", "⎡⎢⎣", "⎤⎥⎦", "⎧⎪⎨⎪⎩", "⎫⎪⎬⎪⎭", "⌠⎮⌡")
 
 
 class GeneratorTest(unittest.TestCase):
@@ -124,6 +126,25 @@ class MathTest(SfdTestCase):
             spans = measure.spans_at_y(self.ink(char), self.font.os2_xheight / 2)
             return spans[-1][1] - spans[0][0]
         self.assertGreater(across_the_middle("ϰ"), 2 * across_the_middle("x"))
+
+    def test_tall_brackets_join_across_lines(self):
+        # Each piece runs as far past the line box as │ does where the next one follows, in one
+        # stem of one width and place, and stays in the line box where the bracket ends.
+        _, low, _, high = self.ink("│").boundingBox()
+        wrong = []
+        for column in TALL:
+            stems = {tuple((round(x0), round(x1)) for x0, x1 in
+                           measure.spans_at_y(self.ink(char), y))
+                     for upper, lower in itertools.pairwise(column)
+                     for char, y in ((upper, LINE_BOTTOM), (upper, low + 1),
+                                     (lower, LINE_TOP), (lower, high - 1))}
+            boxes = [self.ink(char).boundingBox() for char in column]
+            if (len(stems) != 1 or len(*stems) != 1
+                    or boxes[0][3] > LINE_TOP or boxes[-1][1] < LINE_BOTTOM
+                    or any(box[1] != low for box in boxes[:-1])
+                    or any(box[3] != high for box in boxes[1:])):
+                wrong.append(column)
+        self.assertEqual(wrong, [])
 
 
 class BoldMathTest(MathTest):

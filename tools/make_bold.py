@@ -101,8 +101,10 @@ PEN = (35, 14)  # (width, height) of the elliptical pen
 
 SHARED, BOLDER, CIRCLED = "shared", "bolder", "circled"
 
-# Box Drawing, Block Elements and Geometric Shapes; Braille; the Powerline symbols.
-SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF900))
+# Box Drawing, Block Elements and Geometric Shapes; the pieces of tall brackets and integrals;
+# Braille; the Powerline symbols.
+SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2320, 0x2322), range(0x239B, 0x23AF),
+                 range(0x2800, 0x2900), range(0xE000, 0xF900))
 # Outside them: the spinner frames and status marks add_shapes.py draws, but ‼, which is two !
 # and grows with them, as the italic slants it, and ✱, a heavy mark (HEAVY); the other frames
 # of a spinner, so none grows and the spinner doesn't pulse: Claude Code's ✢ ✳ ✶ ✻ ✽, ✶ being also the star spinner's first frame, which add_shapes.py draws

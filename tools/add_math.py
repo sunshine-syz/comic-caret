@@ -1,6 +1,6 @@
 """Draw the math signs into the SFD: the rest of Mathematical Operators (U+2200–U+22FF), and
 the brackets, long arrows, double-struck letters and other signs that math text puts beside
-them.
+them, with the pieces of brackets and integrals taller than a line.
 
 Usage: python3 tools/add_math.py [SFD]
 
@@ -12,6 +12,8 @@ Most signs are built from few parts, so a family reads as one:
 - ⊕ … ⊝ are ○ and ⊞ … ⊡ are ☐ with a sign inside, as ⊙ and ⊘ are.
 - The large ⋀ ⋁ ⋂ ⋃ stand as tall as ∑ and ∏, and ∐ is ∏ turned.
 - ⌈ ⌉ ⌊ ⌋ are [ without its foot; ⟦ ⟪ ⦃ … are drawn as tall as [.
+- The pieces of tall brackets and integrals (bracket_pieces()) have │'s stem and reach, so they
+  join across lines as it does.
 - The long arrows take the smaller heads of ↔ and ⇔, so their shafts look longer than →'s.
 - ℂ ℍ ℕ ℙ ℚ ℝ ℤ ⅀ are drawn in a light stroke, DOUBLE, with one stroke doubled.
 
@@ -26,6 +28,7 @@ import psMat
 
 import lig_geometry as geo
 import measure
+from add_box_drawing import BOTTOM, LIGHT, TOP
 from project import ADVANCE, AXIS, invalid_glyphs, run_generator
 
 CX = ADVANCE / 2
@@ -713,6 +716,34 @@ def brackets(p):
     return out
 
 
+def bracket_pieces(p):
+    """The pieces of brackets and integrals taller than a line. Their stems are │'s, in the
+    middle of the cell, and run as far past the line box, so they join as it does; their ends
+    are as high and low as those of the bracket of one line."""
+    low, high = TALL[0] + LIGHT / 2, TALL[1] - LIGHT / 2
+    middle = (low + high) / 2
+
+    def piece(*steps):
+        return drawn(path((CX, BOTTOM - 2 * LIGHT), *steps), stroke=LIGHT)
+    # The left bracket's top end -> its foot, and the right one's top and foot.
+    tops = {"⎛⎝⎞⎠": piece((CX, 230), ((CX, 500), (CX + 75, 670), (418, high))),
+            "⎡⎣⎤⎦": piece((CX, high), (403, high)),
+            "⎧⎩⎫⎭": piece((CX, 560), ((CX, 710), (CX + 45, high), (463, high)))}
+    out = {}
+    for (top, foot, right_top, right_foot), end in tops.items():
+        out[top], out[foot] = end, geo.mirrored_y(end, middle)
+        out[right_top], out[right_foot] = flipped(out[top]), flipped(out[foot])
+    half = piece((CX, 90), ((CX, 230), (CX - 55, middle), (137, middle)))
+    out["⎨"] = geo.union(half, geo.mirrored_y(half, middle))
+    out["⎬"] = flipped(out["⎨"])
+    out["⌠"] = piece((CX, 580), ((CX, 700), (CX + 35, high), (CX + 95, high)),
+                     ((CX + 155, high), (483, high - 50), (483, high - 130)))
+    out["⌡"] = turned(out["⌠"], middle)
+    out = {char: geo.trim(layer, y0=BOTTOM, y1=TOP) for char, layer in out.items()}
+    out.update((char, p.ref("│")) for char in "⎜⎟⎢⎥⎪⎮")
+    return out
+
+
 def arrows(p):
     """The long arrows: ↔'s and ⇔'s right half on a shaft from the cell's side to the head."""
     out = {}
@@ -816,7 +847,7 @@ def build(font):
     out = relations(p)
     out.update(orderings(p, lambda layer: layer))
     out.update((OPPOSITE[left], layer) for left, layer in orderings(p, flipped).items())
-    for family in elements, operators, singles, brackets, arrows, letters:
+    for family in elements, operators, singles, brackets, bracket_pieces, arrows, letters:
         out.update(family(p))
     outlines = {ord(char): geo.cleanup(shape) for char, shape in out.items()
                 if not isinstance(shape, geo.Ref)}
@@ -829,7 +860,7 @@ def build(font):
 OWN_ELSEWHERE = "∀∂∃∄∅∆∇∏∑−∙√∞∫∴≈≠≡≤≥⊘⊙⊶⊷⋮⋯"
 CODES = tuple(sorted({*range(0x2200, 0x2300)} - {*map(ord, OWN_ELSEWHERE)} | {*map(ord,
     "ℂℍℕℙℚℝℤ⅀ℵ℘℧ϑϕϖϰϱϵ⌈⌉⌊⌋⟂⟅⟆⟜⟦⟧⟪⟫⟵⟶⟷⟸⟹⟺⟻⟼⟽⟾⟿⨀⨁⨂⨄⨅⨆⨝⨟⨡⨯⨾⨿⩤⩥⩹⩺⩽⩾⪅⪆⪡⪢⪦⪧⪯⪰⪻⪼⫴⫷⫸⫽⫿"
-    "⦁⦂⦃⦄⦇⦈⦉⦊⧸⧹")}))
+    "⦁⦂⦃⦄⦇⦈⦉⦊⧸⧹⌠⌡⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭⎮")}))
 
 
 def invalid(font):

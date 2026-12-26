@@ -109,8 +109,8 @@ generator's rerun test compares with `tests/sfd_files.rerun_differences()`; see
 - `tools/add_shapes.py`: the spinner frames (◐ ◜ ◰ ☰ ✷ …), the status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ (its
   `CODES`) and their components.
 - `tools/add_math.py`: the math signs: Mathematical Operators but the 26 drawn by hand or as
-  spinner frames, and its `CODES` outside that block. It builds on ◎ ∙ and `asterisk.small`, so
-  it runs after `add_shapes`.
+  spinner frames, and its `CODES` outside that block, with the pieces of tall brackets and
+  integrals. It builds on ∙ and │, so it runs after `add_shapes` and `add_box_drawing`.
 - `tools/add_circled.py`: the circled figures ① … ⑳ ⓪, the black ❶ … ⓴ ⓿, ⓘ and their
   components.
 

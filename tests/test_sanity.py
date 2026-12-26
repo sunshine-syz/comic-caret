@@ -89,8 +89,9 @@ def joins_its_neighbours(glyph):
     # Box-drawing lines and block elements overlap their neighbours on purpose so they join.
     # Their own rules: test_box_drawing_strokes_reach_the_next_cell, and for the blocks
     # test_consistency.BlockElementTest. The shades ░ ▒ ▓ stay within the cell, so their
-    # pattern tiles.
-    return 0x2500 <= glyph.unicode <= 0x259F and glyph.unicode not in range(0x2591, 0x2594)
+    # pattern tiles. The pieces of tall brackets and integrals join too (test_add_math).
+    return (0x2500 <= glyph.unicode <= 0x259F and glyph.unicode not in range(0x2591, 0x2594)
+            or glyph.unicode in (0x2320, 0x2321, *range(0x239B, 0x23AF)))
 
 
 def only_marks_pass(font, glyph, past):
