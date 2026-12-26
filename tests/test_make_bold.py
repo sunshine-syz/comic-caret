@@ -17,10 +17,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lig_geometry as geo
 import make_bold
+from add_circled import COMPONENTS, LETTER_NAME, RING_NAME
 from add_ligatures import GENERATED
 from add_marks import MARKS
 from helpers import CIRCUMFLEX_STACKS, assert_lookups_carry_over
-from make_bold import BOLDER, PEN, SHARED
+from make_bold import BOLDER, CIRCLED, PEN, SHARED
 from measure import (
     area,
     covered,
@@ -86,7 +87,7 @@ class GeneratorTest(unittest.TestCase):
         font = fontforge.open(str(SFD))
         classes = make_bold.classify(font)
         self.assertEqual(sorted(classes), sorted(g.glyphname for g in font.glyphs()))
-        self.assertLessEqual(set(classes.values()), {SHARED, BOLDER})
+        self.assertLessEqual(set(classes.values()), {SHARED, BOLDER, CIRCLED})
 
     def test_unencoded_unreferenced_glyph_must_be_classed(self):
         # Only the generators' glyphs are known to grow; any other one has to be classed.
@@ -158,6 +159,22 @@ class BoldTest(unittest.TestCase):
         changed = [name for name in self.of_class(SHARED)
                    if drawn(self.bold, name) != drawn(self.regular, name)]
         self.assertEqual(changed, [])
+
+    def test_circled_figures_grow_as_the_small_figures_do(self):
+        # So ① reads beside bold text as ¹ does; the ring, which fills the cell, stays.
+        self.assertEqual(outline(self.bold[RING_NAME].foreground),
+                         outline(self.regular[RING_NAME].foreground))
+
+        def growth(name):
+            return area(ink(self.bold, name)) / area(ink(self.regular, name))
+        light = {}
+        for name in set(COMPONENTS) - {RING_NAME}:
+            # The small zero's dot, which the circled one lacks, grows by more for its size.
+            small = {"zero.circled": "six.small", LETTER_NAME: "i.small"}.get(
+                name, f"{name.split('.')[0]}.small")
+            if growth(name) < 0.95 * growth(small):
+                light[name] = (round(growth(name), 2), round(growth(small), 2))
+        self.assertEqual(light, {})
 
     def test_anchors_carry_over(self):
         # The marks' anchors place them in shaped text as the regular does; the bold moves none.
@@ -501,6 +518,9 @@ class BoldTest(unittest.TestCase):
         wrong = {}
         for glyph in self.regular.glyphs():
             name = glyph.glyphname
+            if glyph.unicode == ord("⑳"):
+                # Its figures narrow to stay clear of the ring, which test_add_circled.py holds.
+                continue
             found = listed(self.bold[name])
             in_bold = {(part, m[:4]) for part, m in found}
             kept = [(part, m) for part, m in listed(glyph) if (part, m[:4]) in in_bold]

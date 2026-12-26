@@ -131,6 +131,26 @@ def outer(layer):
     return out
 
 
+def knocked_out(ring, figures):
+    """`ring` filled in, with each outline of `figures` cut out of it where it lies."""
+    out = outer(ring)
+    for layer in figures:
+        out += holes(layer)
+    return cleanup(out)
+
+
+def side_by_side(parts, gap, cx):
+    """The matrices that set the outlines of `parts`, [(layer, width factor)], in a row centred
+    on `cx`, each narrowed by its factor, with `gap` between their boxes."""
+    boxes = [layer.boundingBox() for layer, _ in parts]
+    widths = [(x1 - x0) * factor for (x0, _, x1, _), (_, factor) in zip(boxes, parts)]
+    x, out = cx - (sum(widths) + gap * (len(parts) - 1)) / 2, []
+    for (x0, *_), width, (_, factor) in zip(boxes, widths, parts):
+        out.append((factor, 0, 0, 1, round(x - x0 * factor), 0))
+        x += width + gap
+    return out
+
+
 def moved(layer, dx, dy):
     """`layer` shifted by (dx, dy)."""
     return transformed(layer, psMat.translate(dx, dy))

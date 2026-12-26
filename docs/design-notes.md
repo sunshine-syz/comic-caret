@@ -47,12 +47,21 @@ them. The exceptions:
   are the small figures of the superscripts at 0.82 of their height, 270: 0.47 of the ring's
   height, Monaspace's share, where the small figures whole (0.58) read as large as a CJK
   fallback font's. Their level strokes thin to 41 with the height and their stems stay 54.
-  Two figures are each narrowed to 0.76, so their stems are 41, and stand 33 apart, as
-  Monaspace's closest pair. The zero has no dot: no O stands beside it in a ring, and the dot
+  The zero has no dot: no O stands beside it in a ring, and the dot
   filled the narrowed zero of ⑩ ⑳. The italic keeps them upright, as Monaspace's keeps its
-  ring, and the bold keeps them as drawn: the pairs keep only 32 from the ring. The black
+  ring. The black
   ❶ … ❿ ⓫ … ⓴ ⓿ are the white ones filled: the ring's outer outline with the same figures
   cut out where they stand, as Monaspace's ❶ carries its ①'s figure.
+  - **Pairs.** The 1 of ⑩ … ⑲ has no foot and is 101 wide beside 178 to 188, as Monaspace's
+    is 103 beside 173 to 190. With a foot it took 165, half the pair, and the ten numbers
+    looked alike at 12–16 px: over all pairs, the share of ink two of them have in common at
+    14 px was 0.90 and is about 0.87 (Monaspace 0.88). ⑪ is narrower than the others, as
+    Monaspace's is. ⑳ has two wide figures, each at 0.80, and keeps 29 from the ring.
+  - **Bold.** The ring stays and the figures grow by the small figures' pen, picked by the
+    user on proof (2026-12-25): unchanged, ① read thin beside bold text. A ring grown inward
+    too, as Monaspace Bold's, left ⑫ 22 and ⑳ 10 from it, under Monaspace's 24. ⑳'s figures
+    narrow by 5% to keep 24. The black ones are cut again from the grown figures, and ⓘ's i
+    grows with ①.
 - The status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ stand on the math axis, with ○ ✶ →; the user picked them on
   proof (2026-12-25). Monaspace is the one reference with most of them; none has ⌕ or ⓘ.
   - ✦ has straight sides that bend in at the waist, as full as Monaspace's: with curved

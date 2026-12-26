@@ -16,7 +16,7 @@ import add_circled
 import lig_geometry as geo
 import measure
 from helpers import SfdTestCase
-from project import ADVANCE, ROOT, ROUNDING, SFD, SYMBOL_SIDE
+from project import ADVANCE, BOLD_SFD, ROOT, ROUNDING, SFD, SYMBOL_SIDE
 from sfd_files import rerun_differences
 
 GENERATOR = ROOT / "tools" / "add_circled.py"
@@ -26,6 +26,10 @@ RING_CLEARANCE = 23
 # The least white between the two figures of ⑩ … ⑳: Monaspace's ⑳ keeps 32.5 at our advance,
 # its closest pair.
 PAIR_CLEARANCE = 32
+# How wide the 1 of ⑩ … ⑲ is at most over the figure after it: Monaspace Bold's 113 beside its
+# ⑰'s 179, the largest share of its two styles. As wide as the other figure, the 1 made the ten
+# numbers look alike at 12-16 px.
+ONE_SHARE = 0.63
 
 
 class GeneratorTest(unittest.TestCase):
@@ -52,6 +56,9 @@ class CircledTest(SfdTestCase):
         for code in add_circled.WHITE:
             number = int(unicodedata.numeric(chr(code)))
             names = [f"{add_circled.FIGURES[int(digit)]}.circled" for digit in str(number)]
+            if number in range(10, 20):  # their 1s have no foot
+                names = [add_circled.FOOTLESS_NAME if name == "one.circled" else name
+                         for name in names]
             with self.subTest(char=chr(code)):
                 glyph = self.font[code]
                 self.assertEqual(len(glyph.foreground), 0)
@@ -85,8 +92,17 @@ class CircledTest(SfdTestCase):
                 close[chr(code)] = round(white, 1)
         self.assertEqual(close, {})
 
+    def test_a_teens_one_leaves_room_for_its_second_figure(self):
+        wide = {}
+        for code, number in add_circled.WHITE.items():
+            if number in range(10, 20) and number != 11:
+                one, second = map(measure.ink_width, self.figures(code))
+                if one / second > ONE_SHARE:
+                    wide[chr(code)] = round(one / second, 3)
+        self.assertEqual(wide, {})
+
     def test_every_figure_stands_on_one_row(self):
-        # Each figure is one component, moved only sideways: ① ⑩ ⑪ show one 1 at one height.
+        # Each figure is a component, narrowed or moved only sideways.
         rows = {(matrix[3], matrix[5]) for code in add_circled.WHITE
                 for name, matrix, *_ in self.font[code].references}
         self.assertEqual(rows, {(1, 0)})
@@ -116,6 +132,10 @@ class CircledTest(SfdTestCase):
         x0, _, x1, _ = self.ring.boundingBox()
         self.assertGreaterEqual(x0, SYMBOL_SIDE)
         self.assertLessEqual(x1, ADVANCE - SYMBOL_SIDE)
+
+
+class BoldCircledTest(CircledTest):
+    sfd = BOLD_SFD
 
 
 if __name__ == "__main__":

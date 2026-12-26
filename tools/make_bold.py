@@ -9,7 +9,7 @@ tests/test_make_bold.py fails while it is out of date. Change the regular or thi
 then rerun it and ./build.sh. docs/design-notes.md says how the pen and the rules were chosen,
 and each name list's comment gives the reason for its glyphs.
 
-classify() puts every glyph of the regular in one of two sets:
+classify() puts every glyph of the regular in one of three sets:
 
 - BOLDER: what a pen writes: letters, figures, the combining marks, punctuation, symbols,
   arrows and the ligatures. Each outline grows outward by an elliptical pen, PEN wide and
@@ -21,6 +21,8 @@ classify() puts every glyph of the regular in one of two sets:
 - SHARED: what is drawn as a picture, which the reference bolds keep as their regulars draw
   them (SHARED_BLOCKS, SHARED_CHARS), and .notdef, a box. Copied unchanged, then hinted again
   under the bold's zones (run_generator()'s rehint).
+- CIRCLED: the circled numbers and ⓘ. Their ring, which fills the cell, stays, and the figures
+  in it grow by small_pen(), as the superscripts they are made from do (grow_circled()).
 
 The offset grows every edge alike, so - stays centred on the math axis and the ligature
 pieces still match at their seams; a piece's flat cut end past the cell is trimmed back to
@@ -60,7 +62,8 @@ import psMat
 
 import lig_geometry as geo
 import project
-from add_circled import CODES as CIRCLED
+from add_circled import BLACK, COMPONENTS, INFORMATION, RING_NAME, WHITE
+from add_circled import CODES as CIRCLED_CODES
 from add_ligatures import GENERATED, TIGHT_ENDS
 from add_marks import MARKS
 from add_shapes import CODES
@@ -96,7 +99,7 @@ from project import (
 # x-height, n 172, o 199 and e 109, are each at or above the narrowest reference bold's.
 PEN = (35, 14)  # (width, height) of the elliptical pen
 
-SHARED, BOLDER = "shared", "bolder"
+SHARED, BOLDER, CIRCLED = "shared", "bolder", "circled"
 
 # Box Drawing, Block Elements and Geometric Shapes; Braille; the Powerline symbols.
 SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF900))
@@ -108,18 +111,18 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF
 # alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s 503,
 # and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
-# white ! closed to a stem of 46 and a dot of 44; and the circled figures ① … ⑳ ⓪, a ring that
-# fills its cell around figures with little room to grow: the pairs of ⑩ … ⑳ keep 32 from it;
-# and the black ❶ … ⓴ ⓿, which are those filled, and ⓘ, the same ring round an i.
-SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd")
-                | frozenset(map(chr, CIRCLED)))
+# white ! closed to a stem of 46 and a dot of 44.
+SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd"))
+
+# The white between the two grown figures' boxes in ⑩ … ⑲ and in ⑳, and how much narrower ⑳'s
+# are than the regular's: so far apart, no pair stands nearer the ring than Monaspace's 24.
+TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.95
 
 # The heavy marks, each drawn as its light glyph pushed out (docs/design-notes.md), and that
 # glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, ➜ for →, and ✱, drawn on its own, for *. Each
 # grows by the pen scaled by how much more ink the regular gives it than its light glyph, so it
-# stays as much heavier
-# (tests/test_symbols.py); the full pen would grow the light glyph more for its ink and close
-# the difference. The reference bolds keep their heavy marks as their regulars draw them, and
+# stays as much heavier (tests/test_symbols.py); the full pen would grow the light glyph more
+# for its ink and close the difference. The reference bolds keep their heavy marks as their regulars draw them, and
 # so lighter against their bold light marks; ours read heavier in every weight.
 HEAVY = {"uni2714": "uni2713", "uni2718": "uni2717", "uni2716": "uni2715",
          "uni276F": "greater", "uni276E": "less", "uni2771": "greater", "uni2770": "less",
@@ -347,6 +350,8 @@ PANOSE_WEIGHT = 2  # the place of PANOSE's weight digit, kept at usWeightClass's
 
 
 def encoded_class(code):
+    if code in CIRCLED_CODES:
+        return CIRCLED
     if chr(code) in SHARED_CHARS or any(code in block for block in SHARED_BLOCKS):
         return SHARED
     return BOLDER
@@ -360,7 +365,7 @@ def unused_class(name):
 
 
 def classify(font):
-    """{glyph name: SHARED or BOLDER} for every glyph of the regular.
+    """{glyph name: SHARED, BOLDER or CIRCLED} for every glyph of the regular.
 
     An encoded glyph goes by its character; .notdef, a box, is shared. An unencoded part
     follows the glyphs built from it, and a ligature piece, which only a substitution reaches,
@@ -407,6 +412,32 @@ def pens(font):
     found["bar"] = found["brokenbar"] = (BAR_WEIGHT - middle_stroke(ink(font, "bar"), "bar"),
                                          PEN[1])
     return found
+
+
+def grow_circled(font, scratch, pen):
+    """Grow the figures of the circled numbers and ⓘ's i by `pen` inside the ring, which stays;
+    set each pair apart again, and cut the black numbers' figures anew from the white ones'."""
+    for name in COMPONENTS:
+        if name != RING_NAME:
+            font[name].foreground = emboldened(name, font[name].foreground, scratch, pen)
+            font[name].autoHint()
+    font[INFORMATION].autoHint()
+    by_number = {}
+    for code, number in WHITE.items():
+        ring, *figures = font[code].references
+        if len(figures) == 2:
+            narrow, gap = (TWENTY_NARROW, TWENTY_GAP) if number == 20 else (1, TEEN_GAP)
+            parts = [(ink(font, name), matrix[0] * narrow) for name, matrix, *_ in figures]
+            figures = [(name, matrix) for (name, *_), matrix in
+                       zip(figures, geo.side_by_side(parts, gap, ADVANCE / 2))]
+            # FontForge writes references in reverse order.
+            font[code].references = tuple(reversed((ring[:2], *figures)))
+        font[code].autoHint()
+        by_number[number] = [geo.transformed(ink(font, name), matrix)
+                             for name, matrix, *_ in figures]
+    for code, number in BLACK.items():
+        font[code].foreground = geo.knocked_out(ink(font, RING_NAME), by_number[number])
+        font[code].autoHint()
 
 
 def pen_of(name, grows_by):
@@ -1261,6 +1292,7 @@ def build(font):
             if name in HEADS_APART:
                 glyph.foreground = heads_apart(name, glyph.foreground)
         glyph.autoHint()
+    grow_circled(font, scratch, light)
     for left, right in mirrors.items():
         font[left].foreground = geo.mirrored_x(font[right].foreground, ADVANCE / 2)
         font[left].autoHint()
