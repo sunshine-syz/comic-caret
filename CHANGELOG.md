@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.9 (unreleased)
+## 2.9 (2026-12)
 
 - New: the circled numbers `①` to `⑳` and `⓪`, and the black `❶` to `⓴` and `⓿`, each one cell wide. Without them a fallback font drew them two cells wide, and Ghostty showed such a glyph at full size before a space and shrunk into one cell before anything else, so `③ ` and `③,` came out at two sizes. The ring is 570 across, the widest a symbol may be, and the figure inside stands 0.47 as tall as it, as in Monaspace, the only reference font with them; a CJK fallback font's figure fills more of its ring. The zero inside a ring has no dot. A black one is its white one filled, with the same figure cut out of it. The `1` of `⑩` to `⑲` has no foot, so the figure after it is wider and the ten numbers read apart at small sizes. The italic keeps them upright; the bold keeps the ring and grows the figures as it grows `¹`, so they read beside bold text.
 - New: the status marks `✦ ↻ ⟳ ⊘ ⌕ ⓘ ✱`, which AI tools, prompts and CLI tools print: `✦` before a reply in Gemini CLI and for Starship's jobs, `↻` where systemctl reloads. They came from a fallback font before, at its size and weight. The italic keeps them upright. The bold keeps them as the regular draws them, except `✱`, which grows so that it stays heavier than `*`, and the `i` of `ⓘ`, which grows as the figure of `①` does.
