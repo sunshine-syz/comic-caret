@@ -112,7 +112,8 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2800, 0x2900), range(0xE000, 0xF
 # and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
 # white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
 # white ! closed to a stem of 46 and a dot of 44.
-SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd"))
+SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("⊕⊖⊗⊚⊛⊜⊝⊞⊟⊠⊡⨀⨁⨂")
+                | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ\ufffd"))
 
 # The white between the two grown figures' boxes in ⑩ … ⑲ and in ⑳, and how much narrower ⑳'s
 # are than the regular's: so far apart, no pair stands nearer the ring than Monaspace's 24.
@@ -127,6 +128,13 @@ TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.95
 HEAVY = {"uni2714": "uni2713", "uni2718": "uni2717", "uni2716": "uni2715",
          "uni276F": "greater", "uni276E": "less", "uni2771": "greater", "uni2770": "less",
          "uni279C": "arrowright", "uni2731": "asterisk"}
+
+# Math signs whose strokes stand so close that the full pen would shut the white between them
+# (≋ ⋘ ∭ ⟦), and the double-struck letters, whose doubled stroke says what they are: they take
+# this share of the pen. Maple Mono 8's bold draws nearly all of them as its regular does.
+CROWDED = ("≇≉≊≋≴≵≸≹⋠⋡≝≞≟⋘⋙⪅⪆⪡⪢⫷⫸∬∭∮∯∰∱∲∳⟦⟧⟪⟫⅀ℂℍℕℙℚℝℤ"
+           "⊌⊍⊎⨄⋐⋑⋒⋓⊪⫴≬⨟⨾⦂⊸⊮⊯⋪⋫")
+CROWDED_SHARE = 0.4
 
 # Besides the .small glyphs, the parts the regular draws as light as the small figures and
 # letters beside them (tests/test_latin.py): the fraction bar, the ordinals' bar and the ring
@@ -409,6 +417,8 @@ def pens(font):
         return 2 * area(layer) / length(layer)
     for heavy, light in HEAVY.items():
         found[heavy] = tuple(size * weight(heavy) / weight(light) for size in PEN)
+    found.update((font[ord(char)].glyphname, tuple(size * CROWDED_SHARE for size in PEN))
+                 for char in CROWDED if ord(char) in font)
     found["bar"] = found["brokenbar"] = (BAR_WEIGHT - middle_stroke(ink(font, "bar"), "bar"),
                                          PEN[1])
     return found

@@ -74,6 +74,25 @@ them. The exceptions:
   - ⓘ is ①'s ring over the small i at 0.95. ⊙'s heavier ring filled in round it at 14 px.
   - ✱ is three crossed strokes with one upright, where `*` lies on its side, so the two read
     apart by more than weight. It carries 1.28 times the ink of `*`.
+- The math signs of `tools/add_math.py` are 313, built from few parts so a family reads as one.
+  Fira Code has 73 of them, Maple Mono 8 nearly all; both were compared sign by sign.
+  - They stand on the math axis in the width of `=` and `+` (429 to 463), with strokes of 75 to
+    84. Where three or more strokes share a height or a width they thin to 50 to 70.
+  - A slash through a sign leans as ≠'s does, but steeper through ~, where it would run along
+    the wave's rise. ∤ and ∦ take a flat one, as in STIX Two Math and Maple Mono 8: a steep one
+    runs into the stem. ≨ ⊊ ⋦ carry a short one through the lower part
+    alone, which hangs below the sign, as in Maple Mono 8.
+  - ⟶ ⟹ ⟼ take one cell, as Maple Mono's do, and → already fills it. They take the smaller heads
+    of ↔ and ⇔, so more of the cell is shaft.
+  - ⨀ ⨁ ⨂ are ⊙ ⊕ ⊗: a ring as wide as a symbol may be is only 22 wider.
+  - ⊛ has three spokes from ring to ring, as Maple Mono 8's has five: at 14 px a free asterisk
+    reads as ⊙'s dot. ⊚'s ring is between ⊙'s dot and ◎'s ring in size.
+  - ϰ is a stem, a diagonal and a leg, as Fira Code's, and ℵ's arms leave its diagonal apart;
+    drawn as two crossing strokes they read as x and X.
+  - ℂ … ℤ take a stroke of 50 with 55 of white in the doubled one, as Monaspace draws them light.
+  - The bold grows them by the pen, but the crowded ones by 0.4 of it (`CROWDED` in
+    `make_bold.py`): Maple Mono 8's bold draws most of those as its regular does. The signs in ○
+    and ☐ stay as drawn, as ⊙ and ⊘ do.
 - ↯ is a bolt in ↓'s stroke that runs into ↓'s own shaft and head, so it stands and weighs as
   the arrows beside it do. No reference has it.
 - The keyboard symbols ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⏎ take the same 0.79 stroke, for their detail, so key

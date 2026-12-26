@@ -95,7 +95,8 @@ def known():
     win = {("FAIL", "family/win_ascent_and_descent", code, frozenset())
            for code in ("ascent", "descent")}
     contours = frozenset({"uni20B9", "uni20B1", "uni25CC", "uni254E", "uni2506", "uni250A",
-                          "uni254F", "uni2507", "uni250B"})
+                          "uni254F", "uni2507", "uni250B", "uni2295", "uni210D",
+                          "uni2119", "uni2271"})
     return {
         "ttf": {
             soft_hyphen, no_stat, caret_slope, *win,
@@ -109,7 +110,10 @@ def known():
             # shape's one contour; ₱'s upper bar cuts P's counter in two, one contour more than it
             # expects; ◌ is eight dashes, as Maple Mono's, where it expects fewer; and the dashed
             # verticals ╎ ┆ ┊ ╏ ┇ ┋ end in half a dash at the top and the bottom, so they have one
-            # contour more than their dashes per cell, which it expects.
+            # contour more than their dashes per cell, which it expects. ⊕'s ring is drawn whole
+            # round the four quarters its plus leaves, and the doubled stems of ℍ and ℙ are
+            # closed at both ends, with a counter each. ≱'s slash passes clear of the corner where
+            # > nears its bar, so it closes off no counter there, where the check expects one.
             ("WARN", "contour_count", "contour-count", contours),
             # In the regular and the italic, ∄ and ₩ too. ∄ is E and a slash, overlapping, where
             # the check expects 3 contours; the bold draws it as one outline, which has them.

@@ -108,6 +108,9 @@ generator's rerun test compares with `tests/sfd_files.rerun_differences()`; see
 - `tools/add_powerline.py`: the Powerline symbols (U+E0A0–E0A2, U+E0B0–E0B3).
 - `tools/add_shapes.py`: the spinner frames (◐ ◜ ◰ ☰ ✷ …), the status marks ✦ ↻ ⟳ ⊘ ⌕ ✱ (its
   `CODES`) and their components.
+- `tools/add_math.py`: the math signs: Mathematical Operators but the 26 drawn by hand or as
+  spinner frames, and its `CODES` outside that block. It builds on ◎ ∙ and `asterisk.small`, so
+  it runs after `add_shapes`.
 - `tools/add_circled.py`: the circled figures ① … ⑳ ⓪, the black ❶ … ⓴ ⓿, ⓘ and their
   components.
 

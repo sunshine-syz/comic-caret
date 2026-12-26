@@ -18,16 +18,18 @@ import psMat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # the tests' shared helpers
+import add_math
 import lig_geometry as geo
 import make_bold
 import measure
 from helpers import SfdTestCase, hyphen_stroke
-from project import ADVANCE, AXIS, BOLD_SFD, ROUNDING, SYMBOL_SIDE, WOBBLE
+from project import ADVANCE, AXIS, BOLD_SFD, ROUNDING, SYMBOL_SIDE, WOBBLE, is_letter
 
 SYMBOLS = ("≠≈≡∞←→↔↕↖↗↘↙⇐⇒⇔↦✓✗�✕✖✔✘❯❮➜○●◉▷▶▹▸►◀◁◂◃◄▲△▴▵▼▽▾▿◇◆☆★☐☑☒⚠ℹ⋯⋮⇡⇣⇕"
            "⎿⏺✢✳✶✻✽⏵⏸⧉∴※◯■□▪▫◦❰❱⏎↵⇥⇤↹␣⍽⌘⌥⌃⇧⌫⌦⎋↳↰↱↲↩↪⇑⇓∂∆∇∏∑√∫◊∅′″‖⟨⟩₹₺₽₩₫‣‐‑‒―₦₱₿ʼʻʺ№ℓ℮℃℉⇞⇟⇪⇦⇨⇩"
            "◐◑◒◓◴◵◶◷◜◝◞◟◠◡◰◱◲◳◢◣◤◥▮▯◎⊙⦾⦿◌◍⧆⧇☰☱☲☳☴☵☶☷✷✸✹✺⊶⊷☖☗▰▱∙‼"
-           "↑↓≤≥−∀∃∄•†‡…‰™€–—‘’‚“”„‹›«»◻◼◈⏹↯✦↻⟳⊘⌕ⓘ✱")
+           "↑↓≤≥−∀∃∄•†‡…‰™€–—‘’‚“”„‹›«»◻◼◈⏹↯✦↻⟳⊘⌕ⓘ✱" + "".join(
+               chr(code) for code in add_math.CODES if not is_letter(code)))
 # Typed arrow -> the ligature head it is as tall as, so → beside -> reads as the same arrow.
 LIGATURE_HEADS = {"→": "greater.arrow", "⇒": "greater.darrow", "←": "less.arrow",
                   "⇐": "less.darrow"}

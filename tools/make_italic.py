@@ -89,13 +89,14 @@ UPRIGHT_BLOCKS = (range(0x2300, 0x2400), range(0x2460, 0x2500), range(0x2500, 0x
                   range(0x2800, 0x2900), range(0x2980, 0x2A00), range(0xE000, 0xF900),
                   range(0xFFF0, 0x10000))
 # Inside those blocks, what a pen writes: the heavy > < → of prompts, ⎯ (the -- line's middle
-# piece, which must join it) and ⍽, ␣'s sibling.
-SLANTED_CHARS = frozenset("❮❯❰❱➜⎯⍽")
+# piece, which must join it), ⍽, ␣'s sibling, and the math brackets, as [ ⟨ { slant.
+SLANTED_CHARS = frozenset("❮❯❰❱➜⎯⍽⦂⦃⦄⦇⦈⦉⦊⧸⧹⌈⌉⌊⌋")
 # Outside them, what is a picture: the spinner frames ∙ ⊙ ⊶ ⊷ (and ⊙ is built on ∙), • and
 # ‣, which are the dot of ◉ and ▸'s triangle, ℹ, which stands beside ⚠, and the white arrows
 # ⇧ ⇪ ⇦ ⇨ ⇩ ⇞ ⇟ and the tab keys ↹ ⇥ ⇤, key hints that read with ⌘ ⌥ ⌃ (Maple Mono slants
-# them, and has no ⌘), and the status marks ↻ ⟳ ⊘. ↵ ↩ are arrows and slant.
-UPRIGHT_CHARS = frozenset("∙⊙⊶⊷•‣ℹ⇧⇪⇦⇨⇩⇞⇟↹⇥⇤↻⟳⊘")
+# them, and has no ⌘), the status marks ↻ ⟳ ⊘, and the
+# math signs drawn in ○ and ☐ or as shapes (⊕ ⊞ ∎ ∘ ⋄ ⋆). ↵ ↩ are arrows and slant.
+UPRIGHT_CHARS = frozenset("∙⊙⊶⊷•‣ℹ⇧⇪⇦⇨⇩⇞⇟↹⇥⇤↻⟳⊘⊕⊖⊗⊚⊛⊜⊝⊞⊟⊠⊡⨀⨁⨂⨯∎∘⋄⋆")
 
 # f's descender, in the stem's own stroke. From STEM_CUT up the regular's outline is the stem
 # alone, above its round end. The end is cut away there and a stroke as wide as the cut is
