@@ -822,9 +822,12 @@ The rules live in `src/ligatures.fea`; these are the choices behind them.
   join as they do beside a letter. `/*` `/**` stay plain after a name (`src/*`), and so do `*/`
   before one (cron's `*/5`), unless a name, a closing bracket or an `=` before it shows that it
   closes a comment (`/*x*/f()`, LLVM's `/*IsMulti=*/false`; a glob such as `foo*/bar` can't be
-  told from it, and joins), and `>>` `>>>` after one (`Vec<Vec<u8>>`), unless a name or a
-  number follows, as in a shift without spaces (`x>>1`, `cin>>n`). With spaces, `a >> b` still
-  tightens.
+  told from it, and joins). Between `=` and a number of one or two digits it joins only where the
+  number ends as an argument does (`f(/*n=*/0)`), so `CRON=*/5 * * * *` stays as typed. `>>` and
+  `>>>` stay plain after a name or a closing bracket too (`Vec<Vec<u8>>`), unless a name or a
+  number follows, as in a shift without spaces (`x>>1`, `cin>>n`), or, after `}`, a `$`, a quote
+  or a `{` (`${x}>>$f`). With spaces, `a >> b` still tightens. `++` joins before punctuation only
+  after a name (`C++.`): the bars of git's diffstat (`| 3 ++-`) count marks.
 - **Binaries and heredocs.** `<<` and `<<<` before a name, a number or a quote stay plain
   unless an operand stands before them. So Erlang's and Elixir's binaries (`<<1, 2>>`,
   `<<"a">>`) open as they close, and heredocs and here-strings (`cat <<EOF`, `cat <<\EOF`,

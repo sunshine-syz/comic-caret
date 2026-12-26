@@ -65,6 +65,11 @@ languagesystem latn dflt;
 # What a heredoc's delimiter or a here-string starts with after << or <<<, and an Erlang or
 # Elixir binary's first element: <<EOF <<'EOF' <<\EOF <<<"$x" <<<$x <<1.
 @HereStart = [@Word quotedbl quotesingle dollar backslash];
+# What follows >> or >>> after a }, where it appends to a file or stands between a template's
+# fields and closes no generics: ${x}>>$f }>>"$log" {a}>>{b}.
+@AppendTarget = [dollar braceleft quotedbl quotesingle];
+# What follows a number passed as an argument: f(/*n=*/0, /*m=*/16) /*x=*/0x1F /*y=*/1.5.
+@NumberTail = [A - Z a - z comma parenright bracketright braceright semicolon period];
 # A unary operator or a decimal point, when an operand follows it: -1 !b !(a) *p &x ~m .5. A
 # comparison or a logical operator before one still joins, as x!=-1 and a&&!b do, and as x==-1
 # joins as a run.
@@ -419,9 +424,10 @@ feature calt {
   #    tightens its pair or three as it stands alone and keeps its = as typed, whatever starts
   #    the value after it, as Maple Mono does, so x&&=-1 reads as x&&= -1. Where its = opens a
   #    run of its own (&&== ||=>), or follows < or > before = < > (<<== >>>=>), it is no
-  #    assignment and stays as typed. An = may open << (=<<), as Haskell's bind does; /// and /** open doc comments, so they tighten as // and /* do, and a
-  #    comment opener tightens before the ! or < that marks a doc comment (//! /*! ///< /**<)
-  #    or a # (//#region /*#__PURE__*/), and also opens after a diff's + or -.
+  #    assignment and stays as typed. An = may open << (=<<), as Haskell's bind does; /// and
+  #    /** open doc comments, so they tighten as // and /* do, and a comment opener tightens
+  #    before the ! or < that marks a doc comment (//! /*! ///< /**<) or a # (//#region
+  #    /*#__PURE__*/), and also opens after a diff's + or -.
   #    None tightens beside a @Word where it is no operator there. .. tightens in a range or a
   #    slice: after a name, a number, a closing quote or a bracket, or before a name, a number,
   #    a quote or a closing bracket (0..n 'a'..'z' [..n] [1..] { ..x }), so a path (../, cd ..)
@@ -477,6 +483,8 @@ feature calt {
     sub greater' lookup lig_tight_r2 greater greater' lookup lig_tight_l2 equal;
     ignore sub greater' greater greater @OpOrMark;
     sub @Operand greater' lookup lig_tight_r2 greater greater' lookup lig_tight_l2 @Word;
+    sub braceright greater' lookup lig_tight_r2 greater greater' lookup lig_tight_l2
+      @AppendTarget;
     ignore sub @Operand greater' greater greater;
     # A prompt, as ... above; after a name the rule above already keeps it as typed.
     sub @SpaceOrOpen greater' lookup lig_tight_r2 greater greater' lookup lig_tight_l2 space;
@@ -522,8 +530,9 @@ feature calt {
     ignore sub ampersand' ampersand @OpOrMark;
     sub ampersand' lookup lig_tight_r ampersand' lookup lig_tight_l;
     ignore sub @Op plus' plus;
-    # A name that ends in ++, before punctuation: C++. C++/CLI g++-12.
-    sub plus' lookup lig_tight_r plus' lookup lig_tight_l [period colon slash hyphen];
+    # A name that ends in ++, before punctuation: C++. C++/CLI g++-12. Not without the name: a
+    # diffstat's bar is a count (| 3 ++-).
+    sub @Word plus' lookup lig_tight_r plus' lookup lig_tight_l [period colon slash hyphen];
     ignore sub plus' plus @OpOrMark;
     sub plus' lookup lig_tight_r plus' lookup lig_tight_l;
     ignore sub @OpButSign slash' slash;
@@ -535,7 +544,13 @@ feature calt {
     sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l [exclam less numbersign];
     ignore sub slash' asterisk @OpOrMark;
     sub slash' lookup lig_tight_r asterisk' lookup lig_tight_l;
-    # A comment inside a line closes before a name too: /*x*/f(), /*IsMulti=*/false.
+    # A comment inside a line closes before a name too: /*x*/f(), /*IsMulti=*/false. A cron
+    # step after = stays as typed (CRON=*/5 * * *): it has one or two digits, and nothing of
+    # @NumberTail after them.
+    sub equal asterisk' lookup lig_tight_r slash' lookup lig_tight_l @Digit @NumberTail;
+    sub equal asterisk' lookup lig_tight_r slash' lookup lig_tight_l @Digit @Digit
+      [@Digit @NumberTail];
+    ignore sub equal asterisk' slash @Digit;
     sub [@Word parenright bracketright braceright equal] asterisk' lookup lig_tight_r
       slash' lookup lig_tight_l @Word;
     ignore sub @Op asterisk' slash;
@@ -557,6 +572,7 @@ feature calt {
     sub greater' lookup lig_tight_r greater' lookup lig_tight_l equal;
     ignore sub greater' greater @OpOrMark;
     sub @Operand greater' lookup lig_tight_r greater' lookup lig_tight_l @Word;
+    sub braceright greater' lookup lig_tight_r greater' lookup lig_tight_l @AppendTarget;
     ignore sub @Operand greater' greater;
     # A prompt, or an email quote at a line's start, as ... above.
     sub @SpaceOrOpen greater' lookup lig_tight_r greater' lookup lig_tight_l space;

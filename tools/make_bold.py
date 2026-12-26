@@ -107,12 +107,13 @@ SHARED_BLOCKS = (range(0x2500, 0x2600), range(0x2320, 0x2322), range(0x239B, 0x2
                  range(0x2800, 0x2900), range(0xE000, 0xF900))
 # Outside them: the spinner frames and status marks add_shapes.py draws, but ‼, which is two !
 # and grows with them, as the italic slants it, and ✱, a heavy mark (HEAVY); the other frames
-# of a spinner, so none grows and the spinner doesn't pulse: Claude Code's ✢ ✳ ✶ ✻ ✽, ✶ being also the star spinner's first frame, which add_shapes.py draws
-# ✷ ✸ ✹ ✺ from; the media controls ⏵ ⏸ ⏹ ⏺, which status lines show side by side at one height;
-# and ☐, which □ and ■ are (tests/test_symbols.py), and ☑ ☒, ☐ marked, so the three boxes stay
-# alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s 503,
-# and ☆'s counter closed until it held 95% of ★'s ink; and the signs ⚠ ℹ �, black shapes with a
-# white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
+# of a spinner, so none grows and the spinner doesn't pulse: Claude Code's ✢ ✳ ✶ ✻ ✽, ✶ being
+# also the star spinner's first frame, which add_shapes.py draws ✷ ✸ ✹ ✺ from; the signs drawn
+# in ○ and ☐, as ⊙ and ⊘ are; the media controls ⏵ ⏸ ⏹ ⏺, which status lines show side by side
+# at one height; ☐, which □ and ■ are (tests/test_symbols.py), and ☑ ☒, ☐ marked, so the three
+# boxes stay alike; ★ ☆, which stand with ● ■ ◆ ▲: grown, they were 538 wide to ●'s 548 and ◆'s
+# 503, and ☆'s counter closed until it held 95% of ★'s ink; the signs ⚠ ℹ �, black shapes with
+# a white mark, as Maple Mono Bold keeps its ⚠: the pen grew the black into the mark, and ⚠'s
 # white ! closed to a stem of 46 and a dot of 44; and ‾, which is ─ moved up.
 SHARED_CHARS = ((frozenset(map(chr, CODES)) - set("‼✱")) | frozenset("⊕⊖⊗⊚⊛⊜⊝⊞⊟⊠⊡⨀⨁⨂")
                 | frozenset("✢✳✶✻✽⏵⏸⏹⏺☐☑☒★☆⚠ℹ‾\ufffd"))
@@ -125,8 +126,9 @@ TEEN_GAP, TWENTY_GAP, TWENTY_NARROW = 33, 26, 0.95
 # glyph: ✔ ✘ ✖ for ✓ ✗ ✕, ❯ ❮ ❱ ❰ for > <, ➜ for →, and ✱, drawn on its own, for *. Each
 # grows by the pen scaled by how much more ink the regular gives it than its light glyph, so it
 # stays as much heavier (tests/test_symbols.py); the full pen would grow the light glyph more
-# for its ink and close the difference. The reference bolds keep their heavy marks as their regulars draw them, and
-# so lighter against their bold light marks; ours read heavier in every weight.
+# for its ink and close the difference. The reference bolds keep their heavy marks as their
+# regulars draw them, and so lighter against their bold light marks; ours read heavier in every
+# weight.
 HEAVY = {"uni2714": "uni2713", "uni2718": "uni2717", "uni2716": "uni2715",
          "uni276F": "greater", "uni276E": "less", "uni2771": "greater", "uni2770": "less",
          "uni279C": "arrowright", "uni2731": "asterisk"}

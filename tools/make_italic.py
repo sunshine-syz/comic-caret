@@ -94,8 +94,8 @@ SLANTED_CHARS = frozenset("❮❯❰❱➜⎯⍽⦂⦃⦄⦇⦈⦉⦊⧸⧹⌈�
 # Outside them, what is a picture: the spinner frames ∙ ⊙ ⊶ ⊷ (and ⊙ is built on ∙), • and
 # ‣, which are the dot of ◉ and ▸'s triangle, ℹ, which stands beside ⚠, and the white arrows
 # ⇧ ⇪ ⇦ ⇨ ⇩ ⇞ ⇟ and the tab keys ↹ ⇥ ⇤, key hints that read with ⌘ ⌥ ⌃ (Maple Mono slants
-# them, and has no ⌘), the status marks ↻ ⟳ ⊘, and the
-# math signs drawn in ○ and ☐ or as shapes (⊕ ⊞ ∎ ∘ ⋄ ⋆), and ‾, which is ─ moved up. ↵ ↩ are arrows and slant.
+# them, and has no ⌘), the status marks ↻ ⟳ ⊘, the math signs drawn in ○ and ☐ or as shapes
+# (⊕ ⊞ ∎ ∘ ⋄ ⋆), and ‾, which is ─ moved up. ↵ ↩ are arrows and slant.
 UPRIGHT_CHARS = frozenset("∙⊙⊶⊷•‣ℹ⇧⇪⇦⇨⇩⇞⇟↹⇥⇤↻⟳⊘⊕⊖⊗⊚⊛⊜⊝⊞⊟⊠⊡⨀⨁⨂⨯∎∘⋄⋆‾")
 
 # f's descender, in the stem's own stroke. From STEM_CUT up the regular's outline is the stem

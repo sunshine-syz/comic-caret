@@ -415,8 +415,15 @@ LIGATED = {
     "-/** x": ["hyphen", "slash.tight_r", "asterisk.tight_l", "asterisk.tight_l", "space", "x"],
     # A comment inside a line opens and closes alike, before a name too
     "/*a*/f": ["slash.tight_r", "asterisk.tight_l", "a", "asterisk.tight_r", "slash.tight_l", "f"],
-    "/*n=*/0": ["slash.tight_r", "asterisk.tight_l", "n", "equal", "asterisk.tight_r",
-                "slash.tight_l", "zero"],
+    "/*b=*/t": ["slash.tight_r", "asterisk.tight_l", "b", "equal", "asterisk.tight_r",
+                "slash.tight_l", "t"],
+    # and before a number, where what follows the number tells it from a cron step (PLAIN)
+    "/*n=*/0,": ["slash.tight_r", "asterisk.tight_l", "n", "equal", "asterisk.tight_r",
+                 "slash.tight_l", "zero", "comma"],
+    "/*n=*/16)": ["slash.tight_r", "asterisk.tight_l", "n", "equal", "asterisk.tight_r",
+                  "slash.tight_l", "one", "six", "parenright"],
+    "/*n=*/100": ["slash.tight_r", "asterisk.tight_l", "n", "equal", "asterisk.tight_r",
+                  "slash.tight_l", "one", "zero", "zero"],
     "/*#P_*/f": ["slash.tight_r", "asterisk.tight_l", "numbersign", "P", "underscore",
                  "asterisk.tight_r", "slash.tight_l", "f"],
     # A CSS pseudo-element of the nesting selector or of any element
@@ -437,6 +444,14 @@ LIGATED = {
     "{..}": ["braceleft", "period.tight_r", "period.tight_l", "braceright"],
     "${x}>>f": ["dollar", "braceleft", "x", "braceright", "greater.tight_r", "greater.tight_l",
                 "f"],
+    "${x}>>$f": ["dollar", "braceleft", "x", "braceright", "greater.tight_r", "greater.tight_l",
+                 "dollar", "f"],
+    '{ a;}>>"$f"': ["braceleft", "space", "a", "semicolon", "braceright", "greater.tight_r",
+                    "greater.tight_l", "quotedbl", "dollar", "f", "quotedbl"],
+    "{a}>>{b}": ["braceleft", "a", "braceright", "greater.tight_r", "greater.tight_l",
+                 "braceleft", "b", "braceright"],
+    "${a}>>>${b}": ["dollar", "braceleft", "a", "braceright", "greater.tight_r2", "greater",
+                    "greater.tight_l2", "dollar", "braceleft", "b", "braceright"],
 }
 
 # Input that must shape exactly as it does with calt off.
@@ -492,8 +507,10 @@ PLAIN = [
     "<<<'EOT'", "<<<$x", "<<<${x}", "tr a b <<<$(f)", "<<<$'a'", "cat <<\\EOF",
     # TypeScript's optional property, where ?: is no operator
     "x?: T", "[K]?: T", "'k'?: T", '"k"?: T',
-    # A cron step or a glob in quotes
-    "'*/5 * *'", "'*/x'",
+    # A cron step or a glob in quotes, and a cron step after =
+    "'*/5 * *'", "'*/x'", "CRON=*/5 * *", "CRON=*/15 * *", "minute=*/5",
+    # The bars of git's diffstat
+    "| 3 ++-", "| 4 ++--", "| 4 +++-",
     # A path's glob, a cron step and closing generics, where a pair after or before a name is
     # no operator
     "src/*", "src/**/*.js", "*/5", "Vec<Vec<u8>>", "A<B<C<D>>>", "Box<dyn Fn()>>",
